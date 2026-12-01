@@ -1,81 +1,81 @@
-# INSTRUCCIONES OBLIGATORIAS PARA TRABAJAR SOBRE ESTA BASE
+# CONTEXTO TÉCNICO Y REGLAS OBLIGATORIAS PARA CADA CHAT
 
-Leé este archivo completo antes de modificar código.
+Este documento existe para que puedas trabajar sin historial de otras conversaciones. Leelo completo antes de modificar el repositorio. El estado actual de los archivos de esta carpeta es la única fuente de verdad del proyecto.
 
-## 1. Rol de este repositorio
+## 1. Qué es esta carpeta
 
-Esta carpeta es la base canónica del proyecto. No es una invitación a rediseñar el mod ni a actualizar su entorno. Debés partir de su código y configuración reales, inspeccionar los archivos antes de editar y mantener la estructura existente.
+Es una base vacía para iniciar un mod desde cero.
 
-## 2. Versiones BLOQUEADAS
+No contiene funcionalidades de juego ni ejemplos. La única clase Java, `ModBase.java`, es el punto de entrada mínimo requerido para que Forge reconozca el mod. Su constructor está vacío deliberadamente.
+
+No hay que conservar ni recrear sistemas de Los Colgantes, linterna, terror, entidades, efectos ambientales ni ningún otro proyecto anterior. No asumas que existen.
+
+## 2. Entorno BLOQUEADO
 
 No cambiar, actualizar, sustituir ni migrar por iniciativa propia:
 
-- Minecraft: 1.20.1
+- Minecraft Java: 1.20.1
 - Forge: 47.4.28
 - JDK: 17 de 64 bits
 - Gradle: 8.8
-- ForgeGradle: declaración [6.0,6.2), tal como está escrita en build.gradle
-- Mappings: official 1.20.1
+- ForgeGradle: declaración `[6.0,6.2)` en `build.gradle`
+- Mappings: `official` 1.20.1
 - Resource pack format: 15
 
-No cambiar los archivos build.gradle, gradle.properties, settings.gradle ni build.bat salvo que la funcionalidad solicitada lo requiera directamente o el usuario lo ordene expresamente. Un error de compilación no autoriza a actualizar versiones. Primero diagnosticá el error dentro del entorno existente.
+ForgeGradle está declarado con un rango, igual que en el proyecto de referencia. No resolverlo a otro rango ni fijar una versión distinta por iniciativa propia.
 
-No agregar librerías, APIs, loaders ni dependencias nuevas sin autorización expresa. Si una funcionalidad no se puede hacer razonablemente con el entorno actual, explicá el motivo antes de introducir cambios de dependencias.
+No cambiar `build.gradle`, `gradle.properties`, `settings.gradle` ni `build.bat`, salvo que el usuario lo ordene expresamente o la funcionalidad solicitada sea imposible sin un cambio. Un error de compilación no autoriza una actualización: primero diagnosticá el error dentro del entorno existente.
 
-## 3. Alcance: UNA funcionalidad por chat
+No agregar librerías, APIs, loaders ni dependencias nuevas sin autorización expresa. Si una función requiere una dependencia externa, explicá por qué y esperá autorización antes de agregarla.
 
-El usuario indicará una funcionalidad concreta. Implementá solamente esa funcionalidad.
+## 3. Alcance: un pedido por chat
+
+El usuario va a describir una funcionalidad concreta. Implementá solamente esa funcionalidad.
 
 - No agregues características que el usuario no pidió.
-- No aproveches la tarea para rehacer otras partes.
-- No cambies mecánicas, balance, controles, sonidos, modelos, texturas o efectos ajenos a la solicitud.
-- No hagas refactors generales, limpiezas de código ni renombrados sin necesidad directa.
-- No elimines ni reemplaces código existente solo porque preferís otra implementación.
-- No inventes requisitos adicionales.
-- No mezcles pedidos de otras conversaciones salvo que el usuario los incluya explícitamente en este chat.
+- No adelantes ideas de otros chats.
+- No inventes requisitos ni sistemas auxiliares.
+- No hagas refactors generales, limpiezas, renombrados o mejoras estéticas que no sean necesarios.
+- No generes entidades, sonidos, texturas, menús, comandos ni otros recursos si no forman parte del pedido.
+- Si una mejora secundaria parece conveniente, no la implementes: mencionála aparte.
 
-Si una mejora secundaria parece conveniente, no la implementes: mencionála como sugerencia separada.
+El alcance lo define exclusivamente el pedido del chat actual.
 
-## 4. Antes de editar
+## 4. Antes de escribir código
 
-1. Inspeccioná el proyecto y sus archivos relevantes.
-2. Identificá la clase de entrada, eventos, registros y sistemas que intervienen.
-3. Explicá brevemente cómo vas a implementar la funcionalidad pedida.
-4. Indicá qué archivos concretos vas a crear o modificar.
-5. Conservá todo archivo y comportamiento que no sea necesario tocar.
+1. Inspeccioná la estructura y los archivos existentes.
+2. Identificá qué necesita la funcionalidad solicitada.
+3. Resumí brevemente el enfoque.
+4. Enumerá los archivos que vas a crear o modificar.
+5. No agregues archivos ni sistemas no relacionados.
 
-No supongas que el código está igual al de otra conversación: el repositorio compartido y sus archivos actuales son la fuente de verdad.
+No supongas que tenés contexto de otras conversaciones. No digas que recordás decisiones anteriores si no aparecen en este repositorio o en el pedido actual.
 
-## 5. Reglas de implementación
+## 5. Implementación
 
-- Integrá la funcionalidad en la arquitectura existente.
-- Separá sistemas nuevos cuando tenga sentido, sin crear complejidad innecesaria.
-- Registrá correctamente entidades, ítems, bloques, sonidos, eventos, modelos y recursos que realmente se utilicen.
-- Incluí todos los recursos necesarios dentro del JAR.
-- Evitá tareas por tick costosas, bucles globales innecesarios y operaciones repetidas sobre chunks.
-- Respetá el lado lógico/servidor y el lado cliente de Forge.
-- Mantené compatibilidad con el multijugador cuando corresponda.
-- No simules funcionalidades: deben estar conectadas al juego y ser utilizables.
-- No sustituyas una implementación real por placeholders o comentarios TODO.
+- Escribí la funcionalidad real, integrada con Forge 1.20.1.
+- Mantené el proyecto simple; no agregues arquitectura innecesaria.
+- Registrá recursos y componentes solo cuando los requiera el pedido.
+- Incluí en el JAR todos los recursos usados por la función.
+- Respetá la separación entre lógica de servidor y cliente.
+- Considerá multijugador cuando corresponda.
+- Evitá tareas por tick costosas y operaciones repetidas sobre chunks.
+- No dejes pseudocódigo, placeholders ni TODOs en lugar de la funcionalidad pedida.
+
+La clase de entrada vacía puede ampliarse o complementarse solo en la medida necesaria para implementar la función solicitada.
 
 ## 6. Verificación y entrega
 
-- Ejecutá la compilación con JDK 17 y Gradle 8.8 cuando el entorno disponible lo permita.
+- Compilá con JDK 17 y Gradle 8.8 cuando el entorno lo permita.
 - No afirmes que compiló si no ejecutaste y verificaste la compilación.
-- Si no podés compilar, explicá exactamente qué faltó y entregá el error real.
+- Si no podés compilar, informá la limitación y entregá el error real.
 - Revisá que los recursos se empaqueten y que no haya referencias rotas.
-- Entregá el proyecto completo, no solo fragmentos de código.
-- Informá qué archivos cambiaste y qué hace cada cambio.
+- Entregá el proyecto completo, no solo fragmentos.
+- Informá qué archivos creaste o cambiaste y qué hace cada uno.
 - No borres logs útiles antes de diagnosticar un fallo.
 
-## 7. Protección del preset
+## 7. Regla final
 
-La plantilla y sus versiones son la referencia. No normalices ni actualices el proyecto a versiones más nuevas por comodidad, tendencias o recomendaciones automáticas.
+La plantilla establece el entorno; el usuario establece la funcionalidad. Conservá las versiones, empezá desde el esqueleto vacío e implementá únicamente el pedido actual.
 
-Si el usuario solicita explícitamente cambiar una versión, hacé únicamente el cambio autorizado y explicá las consecuencias.
-
-## 8. Regla de prioridad
-
-La solicitud explícita del usuario en el chat actual define la funcionalidad. Estas instrucciones limitan los cambios no solicitados, pero nunca deben impedir cumplir una orden expresa del usuario.
-
-**Objetivo final:** agregar una funcionalidad concreta, mantener intacto todo lo demás y entregar un mod funcional compilable con el mismo entorno base.
+Solo el usuario puede autorizar cambios de alcance, dependencias o versiones.
