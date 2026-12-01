@@ -128,7 +128,7 @@ jobs:
           ROOT="$(cat assembled-root.txt)"
           mkdir -p release
           cd "$(dirname "$ROOT")"
-          zip -qr "$GITHUB_WORKSPACE/release/Los_Colgantes_1.6.0_FUENTE_COMPLETO.zip" "$(basename "$ROOT")"
+          zip -qr "$GITHUB_WORKSPACE/release/Los_Colgantes_1.6.0_FUENTE_COMPLETO.zip" "$(basename "$ROOT")" -x "$(basename "$ROOT")/build/*" "$(basename "$ROOT")/.gradle/*" "$(basename "$ROOT")/run/*" "$(basename "$ROOT")/.tools/*"
           if [ -d "$ROOT/build/libs" ]; then
             cp "$ROOT"/build/libs/*.jar "$GITHUB_WORKSPACE/release/" || true
           fi
