@@ -121,6 +121,33 @@ public final class WorldEvents {
                         animal.getZ(), 3, 0.18D, 0.12D, 0.18D, 0.004D);
             }
         }
+
+        playCorruptedAnimalAudio(animal, level, data);
+    }
+
+    private static void playCorruptedAnimalAudio(Animal animal, ServerLevel level,
+                                                 net.minecraft.nbt.CompoundTag data) {
+        long now = level.getGameTime();
+        if (now < data.getLong("colgantes_next_audio")) return;
+
+        Player nearest = level.getNearestPlayer(animal, 52.0D);
+        if (nearest == null) {
+            data.putLong("colgantes_next_audio", now + 35L);
+            return;
+        }
+
+        double distanceSqr = animal.distanceToSqr(nearest);
+        if (distanceSqr <= 14.0D * 14.0D) {
+            float pitch = 0.72F + level.random.nextFloat() * 0.72F;
+            level.playSound(null, animal.blockPosition(), ModSounds.CORRUPTED_ANIMAL_SCREECH.get(),
+                    SoundSource.HOSTILE, 1.15F, pitch);
+            data.putLong("colgantes_next_audio", now + 42L + level.random.nextInt(66));
+        } else {
+            float pitch = 0.78F + level.random.nextFloat() * 0.38F;
+            level.playSound(null, animal.blockPosition(), ModSounds.CORRUPTED_ANIMAL_RADIO.get(),
+                    SoundSource.HOSTILE, 3.0F, pitch);
+            data.putLong("colgantes_next_audio", now + 68L + level.random.nextInt(100));
+        }
     }
 
     private static boolean isNightInOverworld(Mob mob) {

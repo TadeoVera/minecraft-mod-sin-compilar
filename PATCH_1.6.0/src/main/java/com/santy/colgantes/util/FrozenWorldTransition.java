@@ -42,7 +42,7 @@ public final class FrozenWorldTransition {
 
     // A 192-block-wide affected area around each player's nightfall position.
     private static final int MAX_RADIUS = 96;
-    private static final int COLUMNS_PER_PLAYER_PER_TICK = 24;
+    private static final int COLUMNS_PER_PLAYER_PER_TICK = 128;
     private static final int RESTORE_BLOCKS_PER_TICK = 2_500;
 
     private static final List<ColumnOffset> WAVE_OFFSETS = buildWaveOffsets();
@@ -93,7 +93,7 @@ public final class FrozenWorldTransition {
 
                 int processedThisTick = 0;
                 int attemptsThisTick = 0;
-                int maxAttemptsThisTick = COLUMNS_PER_PLAYER_PER_TICK * 4;
+                int maxAttemptsThisTick = COLUMNS_PER_PLAYER_PER_TICK * 8;
                 while (processedThisTick < COLUMNS_PER_PLAYER_PER_TICK
                         && attemptsThisTick < maxAttemptsThisTick
                         && wave.cursor < WAVE_OFFSETS.size()) {
