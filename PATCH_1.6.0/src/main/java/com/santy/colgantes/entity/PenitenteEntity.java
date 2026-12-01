@@ -92,7 +92,7 @@ public class PenitenteEntity extends Monster {
     }
 
     @Override
-    protected int getAmbientSoundInterval() {
+    public int getAmbientSoundInterval() {
         return 105 + this.random.nextInt(96);
     }
 

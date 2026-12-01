@@ -390,6 +390,34 @@ public final class WorldEvents {
         return true;
     }
 
+    // Original position finder retained for Colgante packs.
+    private static BlockPos findSpawnPosition(ServerPlayer player, int minRadius, int maxRadius,
+                                               int maxHeightDifference) {
+        ServerLevel level = player.serverLevel();
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double angle = level.getRandom().nextDouble() * Math.PI * 2.0D;
+            int radius = minRadius + level.getRandom().nextInt(maxRadius - minRadius + 1);
+            int x = player.blockPosition().getX() + (int) Math.round(Math.cos(angle) * radius);
+            int z = player.blockPosition().getZ() + (int) Math.round(Math.sin(angle) * radius);
+            int y;
+            if (!level.canSeeSky(player.blockPosition()) || player.getY() < 58.0D) {
+                y = player.blockPosition().getY()
+                        + level.getRandom().nextInt(maxHeightDifference * 2 + 1) - maxHeightDifference;
+            } else {
+                y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                if (Math.abs(y - player.blockPosition().getY()) > maxHeightDifference) continue;
+            }
+
+            BlockPos pos = new BlockPos(x, y, z);
+            double distanceSqr = pos.distSqr(player.blockPosition());
+            if (distanceSqr < (double) minRadius * minRadius
+                    || distanceSqr > (double) (maxRadius + 2) * (maxRadius + 2)) continue;
+            if (level.getMaxLocalRawBrightness(pos) > 8) continue;
+            if (isValidSpawn(level, pos)) return pos;
+        }
+        return null;
+    }
+
     private static boolean isValidSpawn(ServerLevel level, BlockPos pos) {
         if (!level.isLoaded(pos) || !level.isLoaded(pos.above()) || !level.isLoaded(pos.below())) return false;
         BlockState feet = level.getBlockState(pos);

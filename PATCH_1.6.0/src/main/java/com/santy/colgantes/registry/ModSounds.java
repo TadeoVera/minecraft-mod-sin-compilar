@@ -14,6 +14,8 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> COLGANTE_SPAWN = sound("colgante_spawn");
     public static final RegistryObject<SoundEvent> COLGANTE_CHASE = sound("colgante_chase");
     public static final RegistryObject<SoundEvent> COLGANTE_AMBIENT = sound("colgante_ambient");
+    public static final RegistryObject<SoundEvent> CORRUPTED_ANIMAL_SCREECH = sound("corrupted_animal_screech");
+    public static final RegistryObject<SoundEvent> CORRUPTED_ANIMAL_RADIO = sound("corrupted_animal_radio");
     public static final RegistryObject<SoundEvent> COLGANTE_HURT = sound("colgante_hurt");
     public static final RegistryObject<SoundEvent> COLGANTE_LATCH = sound("colgante_latch");
     public static final RegistryObject<SoundEvent> COLGANTE_ON_PLAYER = sound("colgante_on_player");

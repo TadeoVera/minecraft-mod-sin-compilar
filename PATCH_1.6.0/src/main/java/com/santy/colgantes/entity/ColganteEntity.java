@@ -246,7 +246,7 @@ public class ColganteEntity extends Monster {
     }
 
     @Override
-    protected int getAmbientSoundInterval() {
+    public int getAmbientSoundInterval() {
         return 55 + this.random.nextInt(66);
     }
 
