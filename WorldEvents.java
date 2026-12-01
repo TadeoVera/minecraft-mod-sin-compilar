@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -44,6 +45,27 @@ public final class WorldEvents {
 
     private WorldEvents() { }
 
+    public static void onAttributeModification(EntityAttributeModificationEvent event) {
+        // Vanilla farm/passive animals do not normally have melee damage.
+        for (net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity> type
+                : java.util.List.of(net.minecraft.world.entity.EntityType.COW,
+                net.minecraft.world.entity.EntityType.MOOSHROOM,
+                net.minecraft.world.entity.EntityType.PIG,
+                net.minecraft.world.entity.EntityType.SHEEP,
+                net.minecraft.world.entity.EntityType.CHICKEN,
+                net.minecraft.world.entity.EntityType.RABBIT,
+                net.minecraft.world.entity.EntityType.HORSE,
+                net.minecraft.world.entity.EntityType.DONKEY,
+                net.minecraft.world.entity.EntityType.MULE,
+                net.minecraft.world.entity.EntityType.LLAMA,
+                net.minecraft.world.entity.EntityType.TRADER_LLAMA,
+                net.minecraft.world.entity.EntityType.CAMEL,
+                net.minecraft.world.entity.EntityType.TURTLE,
+                net.minecraft.world.entity.EntityType.SNIFFER)) {
+            event.add(type, Attributes.ATTACK_DAMAGE, 3.0D);
+        }
+    }
+
     /**
      * Night corruption: ordinary untamed animals keep their original entity,
      * inventory, breeding data and UUID, but gain hostile target/melee goals.
@@ -62,11 +84,7 @@ public final class WorldEvents {
         if (!animal.getPersistentData().getBoolean("colgantes_corrupted")) {
             animal.getPersistentData().putBoolean("colgantes_corrupted", true);
             Mob mob = animal;
-            if (mob.getAttribute(Attributes.ATTACK_DAMAGE) == null) {
-                mob.getAttributes().addTransientAttribute(Attributes.ATTACK_DAMAGE, 3.0D);
-            } else {
-                mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
-            }
+            mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
             mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
                     Math.max(0.30D, mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() * 1.35D));
             mob.targetSelector.addGoal(1, new HurtByTargetGoal(mob));
