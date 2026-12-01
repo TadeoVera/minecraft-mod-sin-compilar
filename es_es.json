@@ -1,0 +1,17 @@
+{
+  "entity.colgantes.colgante": "El Colgante",
+  "entity.colgantes.penitente": "El Penitente",
+  "key.colgantes.toggle_camera": "Alternar cámara cinematográfica",
+  "subtitles.colgantes.colgante_spawn": "Un Colgante aparece entre la niebla",
+  "subtitles.colgantes.colgante_chase": "El Colgante grita y se acerca",
+  "subtitles.colgantes.colgante_hurt": "El Colgante emite un quejido",
+  "subtitles.colgantes.colgante_latch": "Un Colgante se aferra a vos",
+  "subtitles.colgantes.colgante_on_player": "El Colgante grita mientras se aferra",
+  "subtitles.colgantes.colgante_release": "Te arrancás al Colgante de encima",
+  "subtitles.colgantes.colgante_death": "El Colgante cae y se apaga",
+  "subtitles.colgantes.penitente_spawn": "Algo enorme aparece en la niebla",
+  "subtitles.colgantes.penitente_roar": "El Penitente ruge",
+  "subtitles.colgantes.penitente_attack": "El Penitente conecta un golpe",
+  "subtitles.colgantes.penitente_hurt": "El Penitente gruñe de dolor",
+  "subtitles.colgantes.penitente_death": "El Penitente cae"
+}

@@ -1,0 +1,172 @@
+{
+  "colgante_spawn": {
+    "subtitle": "subtitles.colgantes.colgante_spawn",
+    "sounds": [
+      {
+        "name": "colgantes:colgante_spawn/01",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:colgante_spawn/02",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "colgante_chase": {
+    "subtitle": "subtitles.colgantes.colgante_chase",
+    "sounds": [
+      {
+        "name": "colgantes:colgante_chase/01",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:colgante_chase/02",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "colgante_hurt": {
+    "subtitle": "subtitles.colgantes.colgante_hurt",
+    "sounds": [
+      {
+        "name": "colgantes:colgante_hurt/01",
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:colgante_hurt/02",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "colgante_latch": {
+    "subtitle": "subtitles.colgantes.colgante_latch",
+    "sounds": [
+      {
+        "name": "colgantes:colgante_latch/01",
+        "volume": 1.1,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:colgante_latch/02",
+        "volume": 1.1,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "colgante_on_player": {
+    "subtitle": "subtitles.colgantes.colgante_on_player",
+    "sounds": [
+      {
+        "name": "colgantes:colgante_on_player/01",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:colgante_on_player/02",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "colgante_release": {
+    "subtitle": "subtitles.colgantes.colgante_release",
+    "sounds": [
+      {
+        "name": "colgantes:colgante_release/01",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:colgante_release/02",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "colgante_death": {
+    "subtitle": "subtitles.colgantes.colgante_death",
+    "sounds": [
+      {
+        "name": "colgantes:colgante_death/01",
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:colgante_death/02",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "penitente_spawn": {
+    "subtitle": "subtitles.colgantes.penitente_spawn",
+    "sounds": [
+      {
+        "name": "colgantes:penitente_spawn/01",
+        "volume": 1.2,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "penitente_roar": {
+    "subtitle": "subtitles.colgantes.penitente_roar",
+    "sounds": [
+      {
+        "name": "colgantes:penitente_roar/01",
+        "volume": 1.1,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:penitente_roar/02",
+        "volume": 1.1,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "penitente_attack": {
+    "subtitle": "subtitles.colgantes.penitente_attack",
+    "sounds": [
+      {
+        "name": "colgantes:penitente_attack/01",
+        "volume": 1.15,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:penitente_attack/02",
+        "volume": 1.15,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "penitente_hurt": {
+    "subtitle": "subtitles.colgantes.penitente_hurt",
+    "sounds": [
+      {
+        "name": "colgantes:penitente_hurt/01",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "colgantes:penitente_hurt/02",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "penitente_death": {
+    "subtitle": "subtitles.colgantes.penitente_death",
+    "sounds": [
+      {
+        "name": "colgantes:penitente_death/01",
+        "volume": 1.1,
+        "pitch": 1.0
+      }
+    ]
+  }
+}
