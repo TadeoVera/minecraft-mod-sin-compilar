@@ -2,7 +2,7 @@
 """Original, procedural organic horror voices for Los Colgantes and the Penitente."""
 import math, random, struct, subprocess, sys, wave
 from pathlib import Path
-RATE = 44100
+RATE = 24000
 ROOT = Path(sys.argv[1]) / "assets/colgantes/sounds"
 
 def noise(rng, n, smoothing):
@@ -25,7 +25,7 @@ def voice(duration, seed, base, sweep, formants, rasp, breath, pulse, falling=Fa
         env=min(1,t/.05)*min(1,(duration-t)/.4)
         pulse_env=.67+.33*(.5+.5*math.sin(2*math.pi*pulse*t+math.sin(t*4.7)))
         resonant=0.0
-        for h in range(1,17):
+        for h in range(1,11):
             hz=f0*h
             gain=sum(math.exp(-((hz-f)/(f*.43))**2) for f in formants)
             resonant+=math.sin(phase*h+.03*math.sin(t*(7+h)))*gain/(h**.75)

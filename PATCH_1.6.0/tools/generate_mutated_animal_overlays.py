@@ -4,6 +4,7 @@ from io import BytesIO
 from pathlib import Path
 from urllib.request import Request, urlopen
 import math, random, sys
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageChops
 BASE="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/entity/"
 OUT=Path(sys.argv[1])/"assets/colgantes/textures/entity/mutated_animals"
@@ -68,9 +69,14 @@ def mutate(source,seed):
     out.putalpha(ImageChops.multiply(out.getchannel("A"),mask))
     return out
 OUT.mkdir(parents=True,exist_ok=True)
-for species,path in SOURCES.items():
-    image=download(path)
+def load_one(item):
+    species,path=item
+    return species,download(path)
+# Download image files concurrently to avoid serial network delays.
+with ThreadPoolExecutor(max_workers=8) as pool:
+    loaded=list(pool.map(load_one,SOURCES.items()))
+for species,image in loaded:
     texture=mutate(image,sum((i+1)*ord(c) for i,c in enumerate(species)))
-    texture.save(OUT/(species+".png"),optimize=True)
-    print(f"{species}: {image.width}x{image.height}")
-print("Generated",len(SOURCES),"UV-matched species mutation overlays.")
+    texture.save(OUT/(species+'.png'),optimize=True)
+    print(f'{species}: {image.width}x{image.height}')
+print('Generated',len(SOURCES),'UV-matched species mutation overlays.')
