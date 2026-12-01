@@ -10,6 +10,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -33,6 +43,47 @@ public final class WorldEvents {
     private static final Map<ServerLevel, Map<UUID, BlockPos>> PENITENTE_SPAWN_ZONES = new HashMap<>();
 
     private WorldEvents() { }
+
+    /**
+     * Night corruption: ordinary untamed animals keep their original entity,
+     * inventory, breeding data and UUID, but gain hostile target/melee goals.
+     * Tamed pets are deliberately excluded.
+     */
+    @SubscribeEvent
+    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+        if (!(event.getEntity() instanceof Animal animal)
+                || !(animal.level() instanceof ServerLevel level)
+                || level.dimension() != Level.OVERWORLD) return;
+
+        long time = Math.floorMod(level.getDayTime(), 24000L);
+        if (time < 13000L || time >= 23000L || !animal.isAlive()) return;
+        if (animal instanceof TamableAnimal pet && pet.isTame()) return;
+
+        if (!animal.getPersistentData().getBoolean("colgantes_corrupted")) {
+            animal.getPersistentData().putBoolean("colgantes_corrupted", true);
+            Mob mob = animal;
+            if (mob.getAttribute(Attributes.ATTACK_DAMAGE) == null) {
+                mob.getAttributes().addTransientAttribute(Attributes.ATTACK_DAMAGE, 3.0D);
+            } else {
+                mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
+            }
+            mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
+                    Math.max(0.30D, mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() * 1.35D));
+            mob.targetSelector.addGoal(1, new HurtByTargetGoal(mob));
+            mob.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(mob, Player.class, true));
+            mob.goalSelector.addGoal(2, new MeleeAttackGoal(mob, 1.15D, true));
+            mob.setTarget(level.getNearestPlayer(mob, 24.0D));
+        }
+
+        if (animal.tickCount % 12 == 0) {
+            level.sendParticles(ParticleTypes.ASH, animal.getX(), animal.getY() + animal.getBbHeight() * 0.65D,
+                    animal.getZ(), 2, 0.22D, 0.22D, 0.22D, 0.006D);
+            if (animal.tickCount % 36 == 0) {
+                level.sendParticles(ParticleTypes.SMOKE, animal.getX(), animal.getY() + 0.2D,
+                        animal.getZ(), 3, 0.18D, 0.12D, 0.18D, 0.004D);
+            }
+        }
+    }
 
     @SubscribeEvent
     public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
