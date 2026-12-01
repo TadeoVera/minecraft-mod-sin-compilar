@@ -1,6 +1,8 @@
-# Plantilla base de mods — Minecraft Forge 1.20.1
+# Base vacía de mods — Minecraft Forge 1.20.1
 
-Esta carpeta es una plantilla limpia para iniciar mods independientes. Está basada en la configuración de compilación del proyecto Los Colgantes 1.5.0 que ya utilizás.
+Esta carpeta es una plantilla mínima para iniciar cada mod o funcionalidad desde cero.
+
+**No contiene gameplay ni ejemplos:** no hay entidades, ítems, bloques, comandos, sonidos, modelos, texturas, eventos ni sistemas de ejemplo. Solo conserva la configuración técnica fija, los metadatos mínimos de Forge, una clase de entrada vacía obligatoria y las instrucciones para trabajar en chats nuevos sin depender del contexto de conversaciones anteriores.
 
 ## Versiones que no se deben cambiar
 
@@ -14,29 +16,31 @@ Esta carpeta es una plantilla limpia para iniciar mods independientes. Está bas
 | Mappings | official 1.20.1 |
 | Resource pack format | 15 |
 
-La declaración de ForgeGradle conserva exactamente el rango usado por el proyecto de referencia. Es un rango de resolución, no una versión puntual; no lo cambies por iniciativa propia. Si en el futuro se quiere fijar también esa dependencia transitiva, primero hay que identificar la versión exacta resuelta por una compilación conocida como correcta.
+La declaración ForgeGradle conserva el rango del proyecto de referencia. Es un rango de resolución, no una versión puntual. No modificarlo por iniciativa propia.
 
-## Cómo compilar en Windows
+## Contenido intencionalmente mínimo
 
-1. Extraé esta carpeta.
-2. Asegurate de tener JDK 17 de 64 bits instalado y que tanto `java` como `javac` apunten a Java 17.
+- Archivos Gradle: configuración del entorno.
+- `build.bat`: comprueba JDK 17 y usa Gradle 8.8.
+- `ModBase.java`: clase de entrada vacía para que Forge reconozca el mod. No implementa ninguna función.
+- `mods.toml` y `pack.mcmeta`: metadatos mínimos.
+- `INSTRUCCIONES_PARA_CADA_CHAT.md`: contexto técnico y reglas persistentes.
+- `PROMPT_PARA_NUEVO_CHAT.txt`: mensaje para iniciar una tarea aislada.
+
+## Compilar en Windows
+
+1. Descargá o cloná esta carpeta.
+2. Instalá JDK 17 de 64 bits y asegurate de que `java` y `javac` usen Java 17.
 3. Ejecutá `build.bat`.
-4. En el primer uso, el BAT descarga Gradle 8.8 dentro de `.tools/`.
-5. El JAR queda en `build/libs/`.
-6. Ante un error, adjuntá `compilacion.log` al chat.
+4. En el primer uso se descarga Gradle 8.8 dentro de `.tools/`.
+5. El resultado queda en `build/libs/`.
 
-No se incluye Gradle Wrapper: se conserva el método del proyecto de referencia, que descarga y ejecuta Gradle 8.8 desde `build.bat`.
+No se incluye Gradle Wrapper; se conserva el método de compilación del proyecto de referencia.
 
-## Estructura
+## Uso
 
-- `build.gradle`, `gradle.properties`, `settings.gradle`: configuración fija del entorno.
-- `src/main/java/com/tadeovera/modbase/`: código Java.
-- `src/main/resources/META-INF/mods.toml`: metadatos de Forge.
-- `src/main/resources/pack.mcmeta`: metadatos de recursos.
-- `INSTRUCCIONES_PARA_CADA_CHAT.md`: reglas obligatorias para cada conversación.
+Compartí el enlace de esta carpeta con cada chat y pegá el contenido de `PROMPT_PARA_NUEVO_CHAT.txt`, completando el pedido de una única funcionalidad.
 
-## Uso recomendado
+Cada chat debe comenzar desde esta base limpia y trabajar solo sobre el pedido de ese chat. No debe importar funciones ni decisiones de otros mods o conversaciones, salvo que las incluyas expresamente.
 
-Copiá esta carpeta para cada mod nuevo. En cada chat compartí el enlace de GitHub a esta plantilla, pegá las instrucciones de `INSTRUCCIONES_PARA_CADA_CHAT.md` y describí una sola funcionalidad.
-
-No uses esta carpeta como si fuera el proyecto de Los Colgantes: es una base nueva y limpia. Los mods existentes deben conservarse por separado.
+Para iniciar otro mod independiente, duplicá esta carpeta. No uses como punto de partida el código de Los Colgantes ni otros mods existentes.
