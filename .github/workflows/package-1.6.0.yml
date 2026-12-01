@@ -31,7 +31,7 @@ jobs:
         with:
           gradle-version: "8.8"
 
-      - name: Assemble complete 1.6.0 project from original source archive
+      - name: Assemble complete 1.6.1 project from original source archive
         shell: bash
         run: |
           python3 - <<'PY'
@@ -119,6 +119,8 @@ jobs:
         run: |
           ROOT="$(cat assembled-root.txt)"
           cp -a PATCH_1.6.0/src/main/resources/. "$ROOT/src/main/resources/"
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
           python3 PATCH_1.6.0/tools/generate_horror_audio.py "$ROOT/src/main/resources"
           python3 - "$ROOT/src/main/resources" <<'PY'
           import json, pathlib, sys
