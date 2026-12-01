@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 echo ==============================================
-echo   LOS COLGANTES - Forge 1.20.1 - Build 1.5.0
+echo   LOS COLGANTES - Forge 1.20.1 - Build 1.6.0
 echo ==============================================
 echo.
 
@@ -64,7 +64,7 @@ if not "%BUILD_EXIT%"=="0" (
 )
 
 echo COMPILACION COMPLETADA.
-echo JAR: %~dp0build\libs\colgantes-1.5.0.jar
+echo JAR: %~dp0build\libs\colgantes-1.6.0.jar
 echo.
 pause
 exit /b 0
