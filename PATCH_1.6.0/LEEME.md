@@ -15,3 +15,5 @@ Archivos incluidos:
 No se modifican la cámara, la retícula ni los recursos de audio.
 
 La compilación Forge no fue ejecutada desde este entorno.
+
+Version 1.6.1: onda acelerada, conversión de bloques sólidos y efectos de audio originales de chillidos y radio.
