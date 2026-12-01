@@ -42,8 +42,7 @@ public final class FrozenWorldTransition {
 
     // A 192-block-wide affected area around each player's nightfall position.
     private static final int MAX_RADIUS = 96;
-    private static final int COLUMNS_PER_PLAYER_PER_TICK = 240;
-    private static final int BLOCK_SCAN_DEPTH = 5;
+    private static final int COLUMNS_PER_PLAYER_PER_TICK = 24;
     private static final int RESTORE_BLOCKS_PER_TICK = 2_500;
 
     private static final List<ColumnOffset> WAVE_OFFSETS = buildWaveOffsets();
@@ -79,9 +78,18 @@ public final class FrozenWorldTransition {
 
                 UUID id = player.getUUID();
                 online.add(id);
-                // The origin is captured once: moving does not drag the wave or leave random trails.
+                // Re-anchor the wave whenever the player enters another chunk. This retries
+                // columns that were outside the loaded area before and keeps the
+                // corruption spreading as the group explores.
+                int playerChunkX = player.blockPosition().getX() >> 4;
+                int playerChunkZ = player.blockPosition().getZ() >> 4;
                 WaveState wave = waves.computeIfAbsent(id,
                         ignored -> new WaveState(player.blockPosition().getX(), player.blockPosition().getZ()));
+                if ((wave.originX >> 4) != playerChunkX || (wave.originZ >> 4) != playerChunkZ) {
+                    wave.originX = player.blockPosition().getX();
+                    wave.originZ = player.blockPosition().getZ();
+                    wave.cursor = 0;
+                }
 
                 int processedThisTick = 0;
                 while (processedThisTick < COLUMNS_PER_PLAYER_PER_TICK
@@ -127,40 +135,23 @@ public final class FrozenWorldTransition {
         }
         if (surfaceY <= level.getMinBuildHeight()) return;
 
-        // Darken the exposed plant/log/leaf block immediately above the ground where applicable.
-        BlockPos top = new BlockPos(x, surfaceY, z);
-        BlockState topState = level.getBlockState(top);
-        if (isLowVegetation(topState)) {
-            setTracked(level, top, topState, Blocks.AIR.defaultBlockState());
-        } else {
-            BlockState topVariant = frozenVariant(topState);
-            if (topVariant != null && !topVariant.equals(topState)) {
-                setTracked(level, top, topState, topVariant);
-            }
-        }
-
-        // Convert the ground and several layers beneath it, not just occasional surface pixels.
-        for (int depth = 1; depth <= BLOCK_SCAN_DEPTH; depth++) {
-            BlockPos pos = new BlockPos(x, surfaceY - depth, z);
-            BlockState original = level.getBlockState(pos);
+        // Scan the complete vertical column, not only the terrain surface.
+        // This reaches house walls/roofs, underground rooms, trunks and foliage.
+        // Block entities (chests, furnaces, machines, etc.) are deliberately preserved.
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int y = level.getMinBuildHeight() + 1; y < level.getMaxBuildHeight(); y++) {
+            cursor.set(x, y, z);
+            BlockState original = level.getBlockState(cursor);
             if (original.isAir() || original.hasBlockEntity()) continue;
+
+            if (isLowVegetation(original)) {
+                setTracked(level, cursor, original, Blocks.AIR.defaultBlockState());
+                continue;
+            }
+
             BlockState frozen = frozenVariant(original);
             if (frozen != null && !frozen.equals(original)) {
-                setTracked(level, pos, original, frozen);
-            }
-        }
-
-        // Also recolor the exposed uppermost tree block in this column so the canopy
-        // does not stay bright green above the transformed ground.
-        int canopyY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
-        if (canopyY > surfaceY) {
-            BlockPos canopyPos = new BlockPos(x, canopyY, z);
-            BlockState canopyState = level.getBlockState(canopyPos);
-            if (isTreeBlock(canopyState)) {
-                BlockState frozen = frozenVariant(canopyState);
-                if (frozen != null && !frozen.equals(canopyState)) {
-                    setTracked(level, canopyPos, canopyState, frozen);
-                }
+                setTracked(level, cursor, original, frozen);
             }
         }
 
@@ -303,8 +294,8 @@ public final class FrozenWorldTransition {
     private record BlockChange(BlockState original, BlockState replacement) { }
 
     private static final class WaveState {
-        private final int originX;
-        private final int originZ;
+        private int originX;
+        private int originZ;
         private int cursor;
 
         private WaveState(int originX, int originZ) {
