@@ -92,8 +92,12 @@ public final class FrozenWorldTransition {
                 }
 
                 int processedThisTick = 0;
+                int attemptsThisTick = 0;
+                int maxAttemptsThisTick = COLUMNS_PER_PLAYER_PER_TICK * 4;
                 while (processedThisTick < COLUMNS_PER_PLAYER_PER_TICK
+                        && attemptsThisTick < maxAttemptsThisTick
                         && wave.cursor < WAVE_OFFSETS.size()) {
+                    attemptsThisTick++;
                     ColumnOffset offset = WAVE_OFFSETS.get(wave.cursor++);
                     int x = wave.originX + offset.x();
                     int z = wave.originZ + offset.z();
