@@ -19,6 +19,7 @@ public class ColgantesMod {
         ModEntities.ENTITY_TYPES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         modBus.addListener(ModEntities::registerAttributes);
+        modBus.addListener(WorldEvents::onAttributeModification);
         ModNetwork.register();
         MinecraftForge.EVENT_BUS.register(WorldEvents.class);
         MinecraftForge.EVENT_BUS.register(PlayerEvents.class);
