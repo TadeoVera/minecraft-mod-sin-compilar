@@ -17,3 +17,9 @@ No se modifican la cámara, la retícula ni los recursos de audio.
 La compilación Forge no fue ejecutada desde este entorno.
 
 Version 1.6.1: onda acelerada, conversión de bloques sólidos y efectos de audio originales de chillidos y radio.
+
+
+### 1.6.2
+- Overlay de mutaciones orgánicas sobre la textura UV original de 23 especies vanilla.
+- Audio ambiental original y voces de horror para Colgantes y Penitente.
+- Aparición independiente del Penitente, con validación de 5 bloques libres para su altura real.

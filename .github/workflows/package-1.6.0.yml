@@ -1,4 +1,4 @@
-name: Build complete Los Colgantes 1.6.1
+name: Build complete Los Colgantes 1.6.2
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
         with:
           gradle-version: "8.8"
 
-      - name: Assemble complete 1.6.1 project from original source archive
+      - name: Assemble complete 1.6.2 project from original source archive
         shell: bash
         run: |
           python3 - <<'PY'
@@ -60,19 +60,19 @@ jobs:
           props = root / "gradle.properties"
           text = props.read_text(encoding="utf-8")
           import re
-          text, n = re.subn(r"(?m)^mod_version=.*$", "mod_version=1.6.1", text)
+          text, n = re.subn(r"(?m)^mod_version=.*$", "mod_version=1.6.2", text)
           if not n:
               raise SystemExit("No se encontró mod_version en gradle.properties.")
           props.write_text(text, encoding="utf-8")
           bat = root / "build.bat"
           if bat.exists():
               b = bat.read_text(encoding="utf-8")
-              b = b.replace("Build 1.5.0", "Build 1.6.1")
-              b = b.replace("colgantes-1.5.0.jar", "colgantes-1.6.1.jar")
+              b = b.replace("Build 1.5.0", "Build 1.6.2")
+              b = b.replace("colgantes-1.5.0.jar", "colgantes-1.6.2.jar")
               bat.write_text(b, encoding="utf-8")
-          readme = root / "VERSION_1.6.0.txt"
+          readme = root / "VERSION_1.6.2.txt"
           readme.write_text(
-              "LOS COLGANTES 1.6.1 — PROYECTO COMPLETO\n"
+              "LOS COLGANTES 1.6.2 — PROYECTO COMPLETO\n"
               "Base: archivo fuente original 1.5.0.\n"
               "Cambios: onda nocturna reanclada al cambiar de chunk; escaneo vertical completo de columnas; "
               "variantes oscuras para materiales de construcción; corrupción hostil de animales pasivos.\n"
@@ -121,7 +121,12 @@ jobs:
           cp -a PATCH_1.6.0/src/main/resources/. "$ROOT/src/main/resources/"
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg
-          python3 PATCH_1.6.0/tools/generate_horror_audio.py "$ROOT/src/main/resources"
+          python3 -m venv "$RUNNER_TEMP/colgantes-tools"
+          source "$RUNNER_TEMP/colgantes-tools/bin/activate"
+          python -m pip install --disable-pip-version-check Pillow
+          python PATCH_1.6.0/tools/generate_creature_audio.py "$ROOT/src/main/resources"
+          python PATCH_1.6.0/tools/generate_mutated_animal_overlays.py "$ROOT/src/main/resources"
+          deactivate
           python3 - "$ROOT/src/main/resources" <<'PY'
           import json, pathlib, sys
           resources = pathlib.Path(sys.argv[1])
@@ -140,6 +145,14 @@ jobs:
           print("Verified all", sum(len(v.get("sounds", [])) for v in sounds.values()), "sound references.")
           PY
           find "$ROOT/src/main/resources/assets/colgantes/sounds" -path '*corrupted_animal*' -type f -printf '%P %s bytes\\n' | sort
+          python3 - "$ROOT/src/main/resources/assets/colgantes/textures/entity/mutated_animals" <<'PY'
+          import pathlib, sys
+          files = list(pathlib.Path(sys.argv[1]).glob("*.png"))
+          if len(files) < 20:
+              raise SystemExit(f"Only {len(files)} mutation overlays were generated; expected at least 20.")
+          print("Verified", len(files), "mutated animal species textures.")
+          PY
+          find "$ROOT/src/main/resources/assets/colgantes/textures/entity/mutated_animals" -type f -printf '%f %s bytes\\n' | sort
 
       - name: Compile complete mod with ForgeGradle
         shell: bash
@@ -155,7 +168,7 @@ jobs:
           ROOT="$GITHUB_WORKSPACE/$(cat assembled-root.txt)"
           mkdir -p "$GITHUB_WORKSPACE/release"
           cd "$(dirname "$ROOT")"
-          zip -qr "$GITHUB_WORKSPACE/release/Los_Colgantes_1.6.1_FUENTE_COMPLETO.zip" "$(basename "$ROOT")" -x "$(basename "$ROOT")/build/*" "$(basename "$ROOT")/.gradle/*" "$(basename "$ROOT")/run/*" "$(basename "$ROOT")/.tools/*"
+          zip -qr "$GITHUB_WORKSPACE/release/Los_Colgantes_1.6.2_FUENTE_COMPLETO.zip" "$(basename "$ROOT")" -x "$(basename "$ROOT")/build/*" "$(basename "$ROOT")/.gradle/*" "$(basename "$ROOT")/run/*" "$(basename "$ROOT")/.tools/*"
           if [ -d "$ROOT/build/libs" ]; then
             find "$ROOT/build/libs" -maxdepth 1 -type f -name '*.jar' -exec cp -v {} "$GITHUB_WORKSPACE/release/" \\;
           else
@@ -169,7 +182,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Los-Colgantes-1.6.1-completo
+          name: Los-Colgantes-1.6.2-completo
           path: release/*
           if-no-files-found: error
           retention-days: 30
