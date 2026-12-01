@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -70,23 +71,45 @@ public final class WorldEvents {
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof Animal animal)
                 || !(animal.level() instanceof ServerLevel level)
-                || level.dimension() != Level.OVERWORLD) return;
+                || level.dimension() != Level.OVERWORLD || !animal.isAlive()) return;
 
+        PathfinderMob mob = animal;
+        var data = animal.getPersistentData();
         long time = Math.floorMod(level.getDayTime(), 24000L);
-        if (time < 13000L || time >= 23000L || !animal.isAlive()) return;
-        if (animal instanceof TamableAnimal pet && pet.isTame()) return;
+        boolean night = time >= 13000L && time < 23000L;
 
-        Mob mob = animal;
-        // Goal selectors are runtime-only; re-install them when an entity is
-        // loaded again, even if its corruption marker was saved in NBT.
+        // Corruption is temporary. Restore the vanilla attributes as soon as
+        // daylight returns, and also when an animal becomes a tamed pet.
+        boolean tamedPet = animal instanceof TamableAnimal pet && pet.isTame();
+        if (!night || tamedPet) {
+            if (data.getBoolean("colgantes_corrupted")) {
+                mob.getAttribute(Attributes.MOVEMENT_SPEED)
+                        .setBaseValue(data.getDouble("colgantes_original_speed"));
+                mob.getAttribute(Attributes.ATTACK_DAMAGE)
+                        .setBaseValue(data.getDouble("colgantes_original_attack"));
+                mob.setTarget(null);
+                data.putBoolean("colgantes_corrupted", false);
+            }
+            return;
+        }
+
+        // Goal selectors are runtime-only; reinstall them after chunk reloads.
         if (AI_INITIALIZED.add(mob)) {
-            animal.getPersistentData().putBoolean("colgantes_corrupted", true);
+            mob.targetSelector.addGoal(1, new NightHurtByTargetGoal(mob));
+            mob.targetSelector.addGoal(2, new NightPlayerTargetGoal(mob));
+            mob.goalSelector.addGoal(2, new MeleeAttackGoal(mob, 1.15D, true));
+        }
+
+        if (!data.getBoolean("colgantes_corrupted")) {
+            data.putDouble("colgantes_original_speed",
+                    mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue());
+            data.putDouble("colgantes_original_attack",
+                    mob.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
             mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
             mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
-                    Math.max(0.34D, Math.min(0.42D, mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() * 1.15D)));
-            mob.targetSelector.addGoal(1, new HurtByTargetGoal(mob));
-            mob.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(mob, Player.class, true));
-            mob.goalSelector.addGoal(2, new MeleeAttackGoal(mob, 1.15D, true));
+                    Math.max(0.34D, Math.min(0.42D,
+                            data.getDouble("colgantes_original_speed") * 1.15D)));
+            data.putBoolean("colgantes_corrupted", true);
             mob.setTarget(level.getNearestPlayer(mob, 24.0D));
         }
 
@@ -97,6 +120,50 @@ public final class WorldEvents {
                 level.sendParticles(ParticleTypes.SMOKE, animal.getX(), animal.getY() + 0.2D,
                         animal.getZ(), 3, 0.18D, 0.12D, 0.18D, 0.004D);
             }
+        }
+    }
+
+    private static boolean isNightInOverworld(Mob mob) {
+        if (!(mob.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return false;
+        long time = Math.floorMod(level.getDayTime(), 24000L);
+        return time >= 13000L && time < 23000L;
+    }
+
+    private static final class NightPlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
+        private final Mob mob;
+
+        private NightPlayerTargetGoal(Mob mob) {
+            super((PathfinderMob) mob, Player.class, true);
+            this.mob = mob;
+        }
+
+        @Override
+        public boolean canUse() {
+            return isNightInOverworld(mob) && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return isNightInOverworld(mob) && super.canContinueToUse();
+        }
+    }
+
+    private static final class NightHurtByTargetGoal extends HurtByTargetGoal {
+        private final Mob mob;
+
+        private NightHurtByTargetGoal(Mob mob) {
+            super((PathfinderMob) mob);
+            this.mob = mob;
+        }
+
+        @Override
+        public boolean canUse() {
+            return isNightInOverworld(mob) && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return isNightInOverworld(mob) && super.canContinueToUse();
         }
     }
 
