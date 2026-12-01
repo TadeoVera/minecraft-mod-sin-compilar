@@ -1,4 +1,4 @@
-name: Build complete Los Colgantes 1.6.0
+name: Build complete Los Colgantes 1.6.1
 
 on:
   push:
@@ -60,19 +60,19 @@ jobs:
           props = root / "gradle.properties"
           text = props.read_text(encoding="utf-8")
           import re
-          text, n = re.subn(r"(?m)^mod_version=.*$", "mod_version=1.6.0", text)
+          text, n = re.subn(r"(?m)^mod_version=.*$", "mod_version=1.6.1", text)
           if not n:
               raise SystemExit("No se encontró mod_version en gradle.properties.")
           props.write_text(text, encoding="utf-8")
           bat = root / "build.bat"
           if bat.exists():
               b = bat.read_text(encoding="utf-8")
-              b = b.replace("Build 1.5.0", "Build 1.6.0")
-              b = b.replace("colgantes-1.5.0.jar", "colgantes-1.6.0.jar")
+              b = b.replace("Build 1.5.0", "Build 1.6.1")
+              b = b.replace("colgantes-1.5.0.jar", "colgantes-1.6.1.jar")
               bat.write_text(b, encoding="utf-8")
           readme = root / "VERSION_1.6.0.txt"
           readme.write_text(
-              "LOS COLGANTES 1.6.0 — PROYECTO COMPLETO\n"
+              "LOS COLGANTES 1.6.1 — PROYECTO COMPLETO\n"
               "Base: archivo fuente original 1.5.0.\n"
               "Cambios: onda nocturna reanclada al cambiar de chunk; escaneo vertical completo de columnas; "
               "variantes oscuras para materiales de construcción; corrupción hostil de animales pasivos.\n"
@@ -114,6 +114,31 @@ jobs:
           print("Todos los audios de sounds.json están presentes en sus carpetas correctas.")
           PY
 
+      - name: Overlay new resources and synthesize horror sounds
+        shell: bash
+        run: |
+          ROOT="$(cat assembled-root.txt)"
+          cp -a PATCH_1.6.0/src/main/resources/. "$ROOT/src/main/resources/"
+          python3 PATCH_1.6.0/tools/generate_horror_audio.py "$ROOT/src/main/resources"
+          python3 - "$ROOT/src/main/resources" <<'PY'
+          import json, pathlib, sys
+          resources = pathlib.Path(sys.argv[1])
+          sound_json = resources / "assets/colgantes/sounds.json"
+          sound_root = resources / "assets/colgantes/sounds"
+          sounds = json.loads(sound_json.read_text(encoding="utf-8"))
+          missing = []
+          for event, data in sounds.items():
+              for entry in data.get("sounds", []):
+                  name = entry["name"]
+                  namespace, rel = name.split(":", 1) if ":" in name else ("colgantes", name)
+                  if namespace == "colgantes" and not (sound_root / (rel + ".ogg")).is_file():
+                      missing.append(rel + ".ogg")
+          if missing:
+              raise SystemExit("Missing sound files: " + ", ".join(missing))
+          print("Verified all", sum(len(v.get("sounds", [])) for v in sounds.values()), "sound references.")
+          PY
+          find "$ROOT/src/main/resources/assets/colgantes/sounds" -path '*corrupted_animal*' -type f -printf '%P %s bytes\\n' | sort
+
       - name: Compile complete mod with ForgeGradle
         shell: bash
         run: |
@@ -128,16 +153,18 @@ jobs:
           ROOT="$(cat assembled-root.txt)"
           mkdir -p release
           cd "$(dirname "$ROOT")"
-          zip -qr "$GITHUB_WORKSPACE/release/Los_Colgantes_1.6.0_FUENTE_COMPLETO.zip" "$(basename "$ROOT")" -x "$(basename "$ROOT")/build/*" "$(basename "$ROOT")/.gradle/*" "$(basename "$ROOT")/run/*" "$(basename "$ROOT")/.tools/*"
+          zip -qr "$GITHUB_WORKSPACE/release/Los_Colgantes_1.6.1_FUENTE_COMPLETO.zip" "$(basename "$ROOT")" -x "$(basename "$ROOT")/build/*" "$(basename "$ROOT")/.gradle/*" "$(basename "$ROOT")/run/*" "$(basename "$ROOT")/.tools/*"
           if [ -d "$ROOT/build/libs" ]; then
-            cp "$ROOT"/build/libs/*.jar "$GITHUB_WORKSPACE/release/" || true
+            find "$ROOT/build/libs" -maxdepth 1 -type f -name '*.jar' -exec cp -v {} "$GITHUB_WORKSPACE/release/" \\;
           fi
+          echo "Archivos preparados:"
+          ls -lh "$GITHUB_WORKSPACE/release"
 
       - name: Upload full project and build outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Los-Colgantes-1.6.0-completo
+          name: Los-Colgantes-1.6.1-completo
           path: release/*
           if-no-files-found: error
           retention-days: 30
