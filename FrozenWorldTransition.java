@@ -200,6 +200,18 @@ public final class FrozenWorldTransition {
         if (state.is(Blocks.GRAVEL)) return Blocks.SOUL_SOIL.defaultBlockState();
         if (state.is(Blocks.SAND)) return Blocks.SOUL_SAND.defaultBlockState();
         if (state.is(Blocks.RED_SAND)) return Blocks.SOUL_SOIL.defaultBlockState();
+        // Common building materials: transform houses and ruins too, while
+        // protecting inventories and block-entity machinery.
+        if (state.is(Blocks.OAK_PLANKS) || state.is(Blocks.SPRUCE_PLANKS)
+                || state.is(Blocks.BIRCH_PLANKS) || state.is(Blocks.JUNGLE_PLANKS)
+                || state.is(Blocks.ACACIA_PLANKS) || state.is(Blocks.DARK_OAK_PLANKS)
+                || state.is(Blocks.MANGROVE_PLANKS) || state.is(Blocks.CHERRY_PLANKS)
+                || state.is(Blocks.BAMBOO_PLANKS)) return Blocks.DARK_OAK_PLANKS.defaultBlockState();
+        if (state.is(Blocks.BRICKS) || state.is(Blocks.STONE_BRICKS)
+                || state.is(Blocks.MOSSY_STONE_BRICKS)) return Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+        if (state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE)) return Blocks.BLACKSTONE.defaultBlockState();
+        if (state.is(Blocks.GLASS) || state.is(Blocks.WHITE_STAINED_GLASS)
+                || state.is(Blocks.LIGHT_GRAY_STAINED_GLASS)) return Blocks.TINTED_GLASS.defaultBlockState();
         if (state.is(Blocks.WATER) && state.getFluidState().isSource()) return Blocks.ICE.defaultBlockState();
 
         if (isOverworldLog(state)) {
