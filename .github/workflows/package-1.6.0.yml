@@ -1,0 +1,143 @@
+name: Build complete Los Colgantes 1.6.0
+
+on:
+  push:
+    branches:
+      - 1.6.0-corruption-wave
+    paths:
+      - ".github/workflows/package-1.6.0.yml"
+      - "PATCH_1.6.0/**"
+      - "Los_Colgantes_1.5.0_onda_invernal_source (2).zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assemble-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Assemble complete 1.6.0 project from original source archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, shutil, zipfile
+          archive = pathlib.Path("Los_Colgantes_1.5.0_onda_invernal_source (2).zip")
+          if not archive.exists():
+              raise SystemExit("No se encontró el ZIP fuente original 1.5.0 en el repositorio.")
+          out = pathlib.Path("assembled")
+          out.mkdir(exist_ok=True)
+          with zipfile.ZipFile(archive) as z:
+              z.extractall(out)
+          builds = list(out.rglob("build.gradle"))
+          if len(builds) != 1:
+              raise SystemExit(f"Se esperaba un único build.gradle; encontrados: {len(builds)}")
+          root = builds[0].parent
+          java_root = root / "src/main/java"
+          resources = root / "src/main/resources"
+          if not java_root.exists() or not resources.exists():
+              raise SystemExit("El ZIP original no contiene la estructura estándar src/main/java y src/main/resources.")
+          patch = pathlib.Path("PATCH_1.6.0/src/main/java")
+          for source in patch.rglob("*.java"):
+              rel = source.relative_to(patch)
+              target = java_root / rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(source, target)
+          props = root / "gradle.properties"
+          text = props.read_text(encoding="utf-8")
+          import re
+          text, n = re.subn(r"(?m)^mod_version=.*$", "mod_version=1.6.0", text)
+          if not n:
+              raise SystemExit("No se encontró mod_version en gradle.properties.")
+          props.write_text(text, encoding="utf-8")
+          bat = root / "build.bat"
+          if bat.exists():
+              b = bat.read_text(encoding="utf-8")
+              b = b.replace("Build 1.5.0", "Build 1.6.0")
+              b = b.replace("colgantes-1.5.0.jar", "colgantes-1.6.0.jar")
+              bat.write_text(b, encoding="utf-8")
+          readme = root / "VERSION_1.6.0.txt"
+          readme.write_text(
+              "LOS COLGANTES 1.6.0 — PROYECTO COMPLETO\n"
+              "Base: archivo fuente original 1.5.0.\n"
+              "Cambios: onda nocturna reanclada al cambiar de chunk; escaneo vertical completo de columnas; "
+              "variantes oscuras para materiales de construcción; corrupción hostil de animales pasivos.\n"
+              "Cámara, retícula y recursos originales se conservan.\n"
+              "Minecraft 1.20.1 / Forge 47.4.28 / JDK 17.\n",
+              encoding="utf-8")
+          # Verify the sound event references against the original resource tree.
+          sound_json = resources / "assets/colgantes/sounds.json"
+          if not sound_json.exists():
+              candidates = list(resources.rglob("sounds.json"))
+              if len(candidates) != 1:
+                  raise SystemExit("No se encontró un único assets/colgantes/sounds.json en el ZIP original.")
+              sound_json = candidates[0]
+          sounds = json.loads(sound_json.read_text(encoding="utf-8"))
+          sound_root = sound_json.parent / "sounds"
+          missing = []
+          for event, data in sounds.items():
+              for entry in data.get("sounds", []):
+                  name = entry["name"]
+                  if ":" in name:
+                      namespace, path = name.split(":", 1)
+                  else:
+                      namespace, path = "colgantes", name
+                  if namespace != "colgantes":
+                      continue
+                  candidate = sound_root / (path + ".ogg")
+                  if not candidate.exists():
+                      missing.append(str(candidate.relative_to(root)))
+          manifest = root / "RECURSOS_Y_SONIDOS.txt"
+          manifest.write_text(
+              "Audios declarados: " + str(sum(len(v.get("sounds", [])) for v in sounds.values())) + "\n" +
+              "Rutas faltantes: " + (", ".join(missing) if missing else "ninguna") + "\n",
+              encoding="utf-8")
+          if missing:
+              raise SystemExit("Faltan audios en las rutas declaradas por sounds.json: " + ", ".join(missing))
+          pathlib.Path("assembled-root.txt").write_text(str(root), encoding="utf-8")
+          print("Proyecto ensamblado:", root)
+          print("Eventos de sonido:", len(sounds), "| referencias de audio:", sum(len(v.get("sounds", [])) for v in sounds.values()))
+          print("Todos los audios de sounds.json están presentes en sus carpetas correctas.")
+          PY
+
+      - name: Compile complete mod with ForgeGradle
+        shell: bash
+        run: |
+          ROOT="$(cat assembled-root.txt)"
+          cd "$ROOT"
+          gradle clean build --no-daemon --console=plain
+
+      - name: Package complete source project
+        if: always()
+        shell: bash
+        run: |
+          ROOT="$(cat assembled-root.txt)"
+          mkdir -p release
+          cd "$(dirname "$ROOT")"
+          zip -qr "$GITHUB_WORKSPACE/release/Los_Colgantes_1.6.0_FUENTE_COMPLETO.zip" "$(basename "$ROOT")"
+          if [ -d "$ROOT/build/libs" ]; then
+            cp "$ROOT"/build/libs/*.jar "$GITHUB_WORKSPACE/release/" || true
+          fi
+
+      - name: Upload full project and build outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Los-Colgantes-1.6.0-completo
+          path: release/*
+          if-no-files-found: error
+          retention-days: 30
