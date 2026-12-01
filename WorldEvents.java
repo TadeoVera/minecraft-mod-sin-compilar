@@ -50,23 +50,14 @@ public final class WorldEvents {
     private WorldEvents() { }
 
     public static void onAttributeModification(EntityAttributeModificationEvent event) {
-        // Vanilla farm/passive animals do not normally have melee damage.
+        // Give every vanilla creature-category entity a melee attribute if it
+        // does not already have one. Monster and villager categories are untouched.
         for (net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity> type
-                : java.util.List.of(net.minecraft.world.entity.EntityType.COW,
-                net.minecraft.world.entity.EntityType.MOOSHROOM,
-                net.minecraft.world.entity.EntityType.PIG,
-                net.minecraft.world.entity.EntityType.SHEEP,
-                net.minecraft.world.entity.EntityType.CHICKEN,
-                net.minecraft.world.entity.EntityType.RABBIT,
-                net.minecraft.world.entity.EntityType.HORSE,
-                net.minecraft.world.entity.EntityType.DONKEY,
-                net.minecraft.world.entity.EntityType.MULE,
-                net.minecraft.world.entity.EntityType.LLAMA,
-                net.minecraft.world.entity.EntityType.TRADER_LLAMA,
-                net.minecraft.world.entity.EntityType.CAMEL,
-                net.minecraft.world.entity.EntityType.TURTLE,
-                net.minecraft.world.entity.EntityType.SNIFFER)) {
-            event.add(type, Attributes.ATTACK_DAMAGE, 3.0D);
+                : event.getTypes()) {
+            if (type.getCategory() == net.minecraft.world.entity.MobCategory.CREATURE
+                    && !event.has(type, Attributes.ATTACK_DAMAGE)) {
+                event.add(type, Attributes.ATTACK_DAMAGE, 3.0D);
+            }
         }
     }
 
