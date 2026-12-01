@@ -1,14 +1,15 @@
-# Verificación — Los Colgantes 1.5.0
+# Verificación — Los Colgantes 1.6.0
 
-## Cambios 1.5.0
-- Onda radial determinista desde la posición inicial de cada jugador al comenzar la noche.
-- Disco de 96 bloques de radio, ordenado del centro hacia el borde; 240 columnas por jugador y por tick.
-- Sin selección aleatoria ni escarcha aislada al 3,5%: la nieve cubre todas las superficies aptas que procesa la onda.
-- Altura del terreno calculada sin confundir las copas de hojas con el suelo; hierba y flores se retiran de la superficie para despejar la cobertura.
-- Hierba nevada, tierra/podzol, piedra a pizarra profunda, roca a toba, grava/arena a suelo de almas, agua fuente a hielo, troncos a madera oscura y hojas a abeto.
-- Niebla exterior azul carbón, gamma ambiental 0.11 y mayor distancia de visibilidad que en 1.4.9.
-- Restauración gradual al amanecer: hasta 2.500 bloques por tick. Los cambios que haya hecho el jugador se respetan.
-- La retícula y el sistema de apuntado no fueron modificados.
+## Cambios de esta versión
+- La onda vuelve a centrarse en el jugador al entrar en otro chunk; así continúa durante la exploración y vuelve a revisar el área alrededor del jugador.
+- Los chunks no cargados no se fuerzan a cargar ni se procesan.
+- El presupuesto se redujo a 24 columnas por jugador y tick para repartir el coste de escanear altura completa.
+- Cada columna se escanea desde el fondo hasta el límite superior del mundo: suelo, subsuelo, paredes, techos, troncos, hojas y estructuras compatibles.
+- Se añaden variantes oscuras para tablones, ladrillos, piedra labrada, arenisca y algunos cristales.
+- Se preservan bloques con block entity (cofres, hornos, máquinas y similares) y se respeta la edición del jugador al restaurar.
+- Los animales pasivos no domesticados del Overworld se corrompen por la noche: conservan su entidad y datos, ganan objetivos de ataque cuerpo a cuerpo, más velocidad, daño y partículas de ceniza/humo.
+- Los animales domesticados quedan excluidos.
+- Se mantienen los sistemas existentes de cámara, retícula, sonidos, Colgante y Penitente.
 
 ## Compatibilidad objetivo
 - Minecraft 1.20.1
@@ -17,7 +18,8 @@
 
 ## Pruebas pendientes
 - Compilar con ForgeGradle y JDK 17.
-- Verificar en una sesión real la velocidad de la onda, cobertura en distintos biomas y rendimiento con varios jugadores.
-- Verificar restauración al amanecer, en chunks descargados y durante el cierre del servidor.
+- Probar el coste de escanear columnas completas en mundos con altura personalizada y con varios jugadores.
+- Probar la IA de cada familia de animales y su comportamiento al descargar/recargar chunks.
+- Verificar restauración al amanecer y después de reiniciar el servidor.
 
-La compilación de Forge y una sesión real dentro del juego no se ejecutaron en este entorno.
+Esta rama contiene cambios de código fuente. No se ejecutó una compilación Forge ni una sesión real del juego en este entorno.
