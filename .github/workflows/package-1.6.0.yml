@@ -169,10 +169,11 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/release"
           cd "$(dirname "$ROOT")"
           zip -qr "$GITHUB_WORKSPACE/release/Los_Colgantes_1.6.2_FUENTE_COMPLETO.zip" "$(basename "$ROOT")" -x "$(basename "$ROOT")/build/*" "$(basename "$ROOT")/.gradle/*" "$(basename "$ROOT")/run/*" "$(basename "$ROOT")/.tools/*"
-          if [ -d "$ROOT/build/libs" ]; then
-            find "$ROOT/build/libs" -maxdepth 1 -type f -name '*.jar' -exec cp -v {} "$GITHUB_WORKSPACE/release/" \\;
+          if compgen -G "$ROOT/build/libs/*.jar" > /dev/null; then
+            cp -v "$ROOT"/build/libs/*.jar "$GITHUB_WORKSPACE/release/"
           else
-            echo "ERROR: no existe $ROOT/build/libs" >&2
+            echo "ERROR: no hay JAR en $ROOT/build/libs" >&2
+            ls -lah "$ROOT/build/libs" 2>/dev/null || true
             exit 1
           fi
           echo "Archivos preparados:"
