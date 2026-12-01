@@ -1,0 +1,17 @@
+Usá esta carpeta como base de trabajo: https://github.com/TadeoVera/minecraft-mod-sin-compilar/tree/main/BASE_MOD_TEMPLATE
+
+Antes de programar, leé completo INSTRUCCIONES_PARA_CADA_CHAT.md y revisá los archivos del proyecto.
+
+Mi pedido de este chat es UNA sola funcionalidad:
+[DESCRIBIR AQUÍ LA FUNCIONALIDAD]
+
+Reglas no negociables:
+- No mover ni actualizar Minecraft 1.20.1, Forge 47.4.28, JDK 17, Gradle 8.8, mappings official 1.20.1 ni la declaración ForgeGradle [6.0,6.2).
+- No tocar dependencias ni configuración salvo autorización explícita.
+- No agregar funciones que no pedí.
+- No modificar ni rehacer sistemas ajenos a esta funcionalidad.
+- Mantener lo que ya funciona.
+- Entregar el proyecto completo y reportar qué archivos cambiaste.
+- No afirmar que compiló si no se ejecutó y verificó la compilación.
+
+Primero inspeccioná el proyecto, definí el alcance y después implementá solamente mi pedido.
