@@ -169,31 +169,41 @@
       }
     ]
   },
-  "corrupted_animal_screech": {
-    "subtitle": "subtitles.colgantes.corrupted_animal_screech",
+  "colgante_ambient": {
+    "subtitle": "subtitles.colgantes.colgante_ambient",
     "sounds": [
       {
-        "name": "colgantes:corrupted_animal_screech/01",
+        "name": "colgantes:colgante_ambient/01",
         "volume": 1,
         "pitch": 1
       },
       {
-        "name": "colgantes:corrupted_animal_screech/02",
+        "name": "colgantes:colgante_ambient/02",
+        "volume": 1,
+        "pitch": 1
+      },
+      {
+        "name": "colgantes:colgante_ambient/03",
         "volume": 1,
         "pitch": 1
       }
     ]
   },
-  "corrupted_animal_radio": {
-    "subtitle": "subtitles.colgantes.corrupted_animal_radio",
+  "penitente_ambient": {
+    "subtitle": "subtitles.colgantes.penitente_ambient",
     "sounds": [
       {
-        "name": "colgantes:corrupted_animal_radio/01",
+        "name": "colgantes:penitente_ambient/01",
         "volume": 1,
         "pitch": 1
       },
       {
-        "name": "colgantes:corrupted_animal_radio/02",
+        "name": "colgantes:penitente_ambient/02",
+        "volume": 1,
+        "pitch": 1
+      },
+      {
+        "name": "colgantes:penitente_ambient/03",
         "volume": 1,
         "pitch": 1
       }

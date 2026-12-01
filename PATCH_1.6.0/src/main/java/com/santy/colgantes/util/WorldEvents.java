@@ -42,10 +42,11 @@ public final class WorldEvents {
     private static long tickCounter = 0L;
     private static final int PACK_INTERVAL_TICKS = 720; // One new group about every 36 seconds.
     private static final int SMALL_MOB_LIMIT = 16;
-    private static final double PENITENTE_EXCLUSION_RADIUS = 30.0D * 16.0D;
+    private static final double PENITENTE_EXCLUSION_RADIUS = 12.0D * 16.0D;
     private static final Map<UUID, Long> LAST_PACK_TICK = new HashMap<>();
+    private static final Map<UUID, Long> LAST_PENITENTE_DAY = new HashMap<>();
     private static final java.util.Set<Mob> AI_INITIALIZED = Collections.newSetFromMap(new WeakHashMap<>());
-    // Spawn zones are remembered until sunrise so an unloaded Penitente still counts toward the 30-chunk limit.
+    // Spawn zones are remembered until sunrise so unloaded Penitentes still count toward the local exclusion radius.
     private static final Map<ServerLevel, Map<UUID, BlockPos>> PENITENTE_SPAWN_ZONES = new HashMap<>();
 
     private WorldEvents() { }
@@ -88,6 +89,7 @@ public final class WorldEvents {
                 mob.getAttribute(Attributes.ATTACK_DAMAGE)
                         .setBaseValue(data.getDouble("colgantes_original_attack"));
                 mob.setTarget(null);
+                mob.setAggressive(data.getBoolean("colgantes_original_aggressive"));
                 data.putBoolean("colgantes_corrupted", false);
             }
             return;
@@ -105,6 +107,7 @@ public final class WorldEvents {
                     mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue());
             data.putDouble("colgantes_original_attack",
                     mob.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
+            data.putBoolean("colgantes_original_aggressive", mob.isAggressive());
             mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
             mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
                     Math.max(0.34D, Math.min(0.42D,
@@ -112,6 +115,8 @@ public final class WorldEvents {
             data.putBoolean("colgantes_corrupted", true);
             mob.setTarget(level.getNearestPlayer(mob, 24.0D));
         }
+        // Vanilla syncs this flag to clients; it drives the mutated skin render layer.
+        mob.setAggressive(true);
 
         if (animal.tickCount % 12 == 0) {
             level.sendParticles(ParticleTypes.ASH, animal.getX(), animal.getY() + animal.getBbHeight() * 0.65D,
@@ -198,6 +203,7 @@ public final class WorldEvents {
     public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
         PENITENTE_SPAWN_ZONES.clear();
         LAST_PACK_TICK.clear();
+        LAST_PENITENTE_DAY.clear();
         AI_INITIALIZED.clear();
         tickCounter = 0L;
     }
@@ -205,6 +211,7 @@ public final class WorldEvents {
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         LAST_PACK_TICK.remove(event.getEntity().getUUID());
+        LAST_PENITENTE_DAY.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
@@ -226,6 +233,7 @@ public final class WorldEvents {
         for (ServerLevel level : event.getServer().getAllLevels()) {
             if (level.dimension() != Level.OVERWORLD) continue;
             long time = Math.floorMod(level.getDayTime(), 24000L);
+            long worldDay = level.getDayTime() / 24000L;
             if (time < 13000L || time >= 23000L) {
                 PENITENTE_SPAWN_ZONES.remove(level);
                 for (ServerPlayer player : level.players()) LAST_PACK_TICK.remove(player.getUUID());
@@ -233,8 +241,22 @@ public final class WorldEvents {
             }
 
             for (ServerPlayer player : level.players()) {
-                if (!player.isAlive() || player.isSpectator() || player.isCreative()) continue;
+                if (!player.isAlive() || player.isSpectator()) continue;
 
+                // The Penitente now has an independent once-per-night spawn.
+                // Failed terrain checks retry every two seconds rather than waiting
+                // for a Colgante pack to spawn successfully.
+                if (time >= 14500L
+                        && LAST_PENITENTE_DAY.getOrDefault(player.getUUID(), Long.MIN_VALUE) != worldDay) {
+                    if (!hasNoPenitenteWithin(level, player.blockPosition())) {
+                        LAST_PENITENTE_DAY.put(player.getUUID(), worldDay);
+                    } else if (trySpawnPenitenteNear(player)) {
+                        LAST_PENITENTE_DAY.put(player.getUUID(), worldDay);
+                    }
+                }
+
+                // Keep the original Colgante group pacing and cap.
+                if (player.isCreative()) continue;
                 long now = level.getGameTime();
                 long previousPack = LAST_PACK_TICK.getOrDefault(player.getUUID(), now - PACK_INTERVAL_TICKS);
                 if (now - previousPack < PACK_INTERVAL_TICKS) continue;
@@ -244,12 +266,7 @@ public final class WorldEvents {
                 if (nearbySmall >= SMALL_MOB_LIMIT) continue;
 
                 LAST_PACK_TICK.put(player.getUUID(), now);
-                int spawned = spawnColgantePack(player);
-                // Each successful pack of 5-8 small creatures can call in one large stalker.
-                if (spawned >= 5 && time >= 14200L
-                        && hasNoPenitenteWithin(level, player.blockPosition())) {
-                    trySpawnPenitenteNear(player);
-                }
+                spawnColgantePack(player);
             }
         }
     }
@@ -314,48 +331,63 @@ public final class WorldEvents {
         }).isEmpty();
     }
 
-    private static void trySpawnPenitenteNear(ServerPlayer player) {
+    private static boolean trySpawnPenitenteNear(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        BlockPos pos = findSpawnPosition(player, 38, 48, 18);
-        if (pos == null) return;
+        BlockPos pos = findPenitenteSpawnPosition(player);
+        if (pos == null) return false;
+
         PenitenteEntity entity = ModEntities.PENITENTE.get().create(level);
-        if (entity == null) return;
+        if (entity == null) return false;
         entity.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D,
                 level.getRandom().nextFloat() * 360.0F, 0.0F);
         net.minecraftforge.event.ForgeEventFactory.onFinalizeSpawn(entity, level,
                 level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null, null);
-        if (level.addFreshEntity(entity)) {
-            PENITENTE_SPAWN_ZONES.computeIfAbsent(level, ignored -> new HashMap<>()).put(entity.getUUID(), pos);
-            level.playSound(null, pos, ModSounds.PENITENTE_SPAWN.get(), SoundSource.HOSTILE,
-                    1.8F, 0.84F + level.getRandom().nextFloat() * 0.12F);
-        }
+
+        // The Penitente is 4.6 blocks tall; validate its actual bounding box.
+        if (!level.noCollision(entity) || !level.addFreshEntity(entity)) return false;
+        PENITENTE_SPAWN_ZONES.computeIfAbsent(level, ignored -> new HashMap<>()).put(entity.getUUID(), pos);
+        level.playSound(null, pos, ModSounds.PENITENTE_SPAWN.get(), SoundSource.HOSTILE,
+                2.0F, 0.78F + level.getRandom().nextFloat() * 0.16F);
+        return true;
     }
 
-    private static BlockPos findSpawnPosition(ServerPlayer player, int minRadius, int maxRadius,
-                                               int maxHeightDifference) {
+    private static BlockPos findPenitenteSpawnPosition(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        for (int attempt = 0; attempt < 24; attempt++) {
+        BlockPos playerPos = player.blockPosition();
+        for (int attempt = 0; attempt < 72; attempt++) {
             double angle = level.getRandom().nextDouble() * Math.PI * 2.0D;
-            int radius = minRadius + level.getRandom().nextInt(maxRadius - minRadius + 1);
-            int x = player.blockPosition().getX() + (int) Math.round(Math.cos(angle) * radius);
-            int z = player.blockPosition().getZ() + (int) Math.round(Math.sin(angle) * radius);
+            int radius = 26 + level.getRandom().nextInt(13);
+            int x = playerPos.getX() + (int) Math.round(Math.cos(angle) * radius);
+            int z = playerPos.getZ() + (int) Math.round(Math.sin(angle) * radius);
+            if (!level.hasChunkAt(new BlockPos(x, playerPos.getY(), z))) continue;
+
             int y;
-            if (!level.canSeeSky(player.blockPosition()) || player.getY() < 58.0D) {
-                y = player.blockPosition().getY()
-                        + level.getRandom().nextInt(maxHeightDifference * 2 + 1) - maxHeightDifference;
+            if (!level.canSeeSky(playerPos) || player.getY() < 58.0D) {
+                y = playerPos.getY() + level.getRandom().nextInt(17) - 8;
             } else {
                 y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                if (Math.abs(y - player.blockPosition().getY()) > maxHeightDifference) continue;
+                if (Math.abs(y - playerPos.getY()) > 24) continue;
             }
 
             BlockPos pos = new BlockPos(x, y, z);
-            double distanceSqr = pos.distSqr(player.blockPosition());
-            if (distanceSqr < (double) minRadius * minRadius
-                    || distanceSqr > (double) (maxRadius + 2) * (maxRadius + 2)) continue;
-            if (level.getMaxLocalRawBrightness(pos) > 8) continue;
-            if (isValidSpawn(level, pos)) return pos;
+            double distanceSqr = pos.distSqr(playerPos);
+            if (distanceSqr < 24.0D * 24.0D || distanceSqr > 42.0D * 42.0D) continue;
+            if (level.getMaxLocalRawBrightness(pos) > 12) continue;
+            if (isPenitenteSpawnPosition(level, pos)) return pos;
         }
         return null;
+    }
+
+    private static boolean isPenitenteSpawnPosition(ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos) || !level.getBlockState(pos.below())
+                .isFaceSturdy(level, pos.below(), Direction.UP)) return false;
+        for (int y = 0; y < 5; y++) {
+            BlockPos check = pos.above(y);
+            BlockState state = level.getBlockState(check);
+            if (!state.getCollisionShape(level, check).isEmpty()) return false;
+            if (!level.getFluidState(check).isEmpty()) return false;
+        }
+        return true;
     }
 
     private static boolean isValidSpawn(ServerLevel level, BlockPos pos) {

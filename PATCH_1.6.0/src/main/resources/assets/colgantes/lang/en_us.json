@@ -1,0 +1,19 @@
+{
+  "entity.colgantes.colgante": "The Hanger",
+  "entity.colgantes.penitente": "The Penitent",
+  "key.colgantes.toggle_camera": "Toggle cinematic camera",
+  "subtitles.colgantes.colgante_spawn": "A Hanger appears in the fog",
+  "subtitles.colgantes.colgante_chase": "The Hanger cries out and approaches",
+  "subtitles.colgantes.colgante_hurt": "The Hanger groans",
+  "subtitles.colgantes.colgante_latch": "A Hanger clings to you",
+  "subtitles.colgantes.colgante_on_player": "The Hanger screams while clinging",
+  "subtitles.colgantes.colgante_release": "You tear the Hanger off",
+  "subtitles.colgantes.colgante_death": "The Hanger falls silent",
+  "subtitles.colgantes.penitente_spawn": "Something huge appears in the fog",
+  "subtitles.colgantes.penitente_roar": "The Penitent roars",
+  "subtitles.colgantes.penitente_attack": "The Penitent lands a hit",
+  "subtitles.colgantes.penitente_hurt": "The Penitent groans in pain",
+  "subtitles.colgantes.penitente_death": "The Penitent falls",
+  "subtitles.colgantes.colgante_ambient": "A Hanger rasps and breathes",
+  "subtitles.colgantes.penitente_ambient": "The Penitent releases a deep groan"
+}

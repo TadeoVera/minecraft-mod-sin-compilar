@@ -13,6 +13,7 @@ public final class ModSounds {
 
     public static final RegistryObject<SoundEvent> COLGANTE_SPAWN = sound("colgante_spawn");
     public static final RegistryObject<SoundEvent> COLGANTE_CHASE = sound("colgante_chase");
+    public static final RegistryObject<SoundEvent> COLGANTE_AMBIENT = sound("colgante_ambient");
     public static final RegistryObject<SoundEvent> COLGANTE_HURT = sound("colgante_hurt");
     public static final RegistryObject<SoundEvent> COLGANTE_LATCH = sound("colgante_latch");
     public static final RegistryObject<SoundEvent> COLGANTE_ON_PLAYER = sound("colgante_on_player");
@@ -21,12 +22,10 @@ public final class ModSounds {
 
     public static final RegistryObject<SoundEvent> PENITENTE_SPAWN = sound("penitente_spawn");
     public static final RegistryObject<SoundEvent> PENITENTE_ROAR = sound("penitente_roar");
+    public static final RegistryObject<SoundEvent> PENITENTE_AMBIENT = sound("penitente_ambient");
     public static final RegistryObject<SoundEvent> PENITENTE_ATTACK = sound("penitente_attack");
     public static final RegistryObject<SoundEvent> PENITENTE_HURT = sound("penitente_hurt");
     public static final RegistryObject<SoundEvent> PENITENTE_DEATH = sound("penitente_death");
-    
-    public static final RegistryObject<SoundEvent> CORRUPTED_ANIMAL_SCREECH = sound("corrupted_animal_screech");
-    public static final RegistryObject<SoundEvent> CORRUPTED_ANIMAL_RADIO = sound("corrupted_animal_radio");
 
     // Compatibility aliases retained for older source references.
     public static final RegistryObject<SoundEvent> COLGANTE_SCREAM = COLGANTE_CHASE;
