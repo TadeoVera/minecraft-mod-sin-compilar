@@ -31,6 +31,9 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.HashMap;
+import java.util.Collections;
+import java.util.WeakHashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
 
@@ -40,6 +43,7 @@ public final class WorldEvents {
     private static final int SMALL_MOB_LIMIT = 16;
     private static final double PENITENTE_EXCLUSION_RADIUS = 30.0D * 16.0D;
     private static final Map<UUID, Long> LAST_PACK_TICK = new HashMap<>();
+    private static final java.util.Set<Mob> AI_INITIALIZED = Collections.newSetFromMap(new WeakHashMap<>());
     // Spawn zones are remembered until sunrise so an unloaded Penitente still counts toward the 30-chunk limit.
     private static final Map<ServerLevel, Map<UUID, BlockPos>> PENITENTE_SPAWN_ZONES = new HashMap<>();
 
@@ -81,12 +85,14 @@ public final class WorldEvents {
         if (time < 13000L || time >= 23000L || !animal.isAlive()) return;
         if (animal instanceof TamableAnimal pet && pet.isTame()) return;
 
-        if (!animal.getPersistentData().getBoolean("colgantes_corrupted")) {
+        Mob mob = animal;
+        // Goal selectors are runtime-only; re-install them when an entity is
+        // loaded again, even if its corruption marker was saved in NBT.
+        if (AI_INITIALIZED.add(mob)) {
             animal.getPersistentData().putBoolean("colgantes_corrupted", true);
-            Mob mob = animal;
             mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
             mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
-                    Math.max(0.30D, mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() * 1.35D));
+                    Math.max(0.34D, Math.min(0.42D, mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() * 1.15D)));
             mob.targetSelector.addGoal(1, new HurtByTargetGoal(mob));
             mob.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(mob, Player.class, true));
             mob.goalSelector.addGoal(2, new MeleeAttackGoal(mob, 1.15D, true));
@@ -107,6 +113,7 @@ public final class WorldEvents {
     public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
         PENITENTE_SPAWN_ZONES.clear();
         LAST_PACK_TICK.clear();
+        AI_INITIALIZED.clear();
         tickCounter = 0L;
     }
 
