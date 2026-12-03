@@ -1,19 +1,30 @@
-# CONTEXTO TÉCNICO Y REGLAS OBLIGATORIAS PARA CADA CHAT
+# INSTRUCCIONES PARA TRABAJAR CON ESTA PLANTILLA
 
-Este documento existe para que puedas trabajar sin historial de otras conversaciones. Leelo completo antes de modificar el repositorio. El estado actual de los archivos de esta carpeta es la única fuente de verdad del proyecto.
+## 0. Identificación del proyecto: leer antes de hacer nada
 
-## 1. Qué es esta carpeta
+El usuario te compartió el repositorio:
 
-Es una base vacía para iniciar un mod desde cero.
+https://github.com/TadeoVera/minecraft-mod-sin-compilar
 
-No contiene funcionalidades de juego ni ejemplos. La única clase Java, `ModBase.java`, es el punto de entrada mínimo requerido para que Forge reconozca el mod. Su constructor está vacío deliberadamente.
+**El proyecto completo es la raíz de ese repositorio.** No busques una carpeta interna llamada `BASE_MOD_TEMPLATE`, porque la plantilla vive directamente en la raíz. Tampoco interpretes que el enlace apunta a un mod ya hecho.
 
-No hay que conservar ni recrear sistemas de Los Colgantes, linterna, terror, entidades, efectos ambientales ni ningún otro proyecto anterior. No asumas que existen.
+Para descargarlo correctamente, se debe usar **Code → Download ZIP** desde la página principal o clonar el repositorio entero. Después de extraerlo, la carpeta correcta del proyecto es la que contiene directamente estos archivos: `build.gradle`, `settings.gradle`, `gradle.properties` y `build.bat`. Esa carpeta completa es la raíz del proyecto.
+
+No trabajes únicamente con un archivo suelto, con la carpeta `src` ni con una subcarpeta arbitraria. Inspeccioná la totalidad de los archivos de configuración y el esqueleto fuente.
+
+## 1. Qué contiene esta plantilla
+
+Esta es una base vacía de Forge. No hay un mod terminado ni funcionalidades de ejemplo. Contiene solamente:
+- Configuración del entorno de compilación.
+- Metadatos mínimos para que Forge cargue un mod vacío.
+- Una clase de entrada obligatoria con constructor vacío.
+- Estas instrucciones y el prompt de inicio.
+
+No hay entidades, ítems, bloques, sonidos, texturas, modelos, comandos, efectos, animaciones ni mecánicas de juego. **No inventes que existen y no agregues sistemas de ejemplo.**
 
 ## 2. Entorno BLOQUEADO
 
 No cambiar, actualizar, sustituir ni migrar por iniciativa propia:
-
 - Minecraft Java: 1.20.1
 - Forge: 47.4.28
 - JDK: 17 de 64 bits
@@ -22,60 +33,68 @@ No cambiar, actualizar, sustituir ni migrar por iniciativa propia:
 - Mappings: `official` 1.20.1
 - Resource pack format: 15
 
-ForgeGradle está declarado con un rango, igual que en el proyecto de referencia. No resolverlo a otro rango ni fijar una versión distinta por iniciativa propia.
+ForgeGradle está declarado como un rango de resolución, igual que en el proyecto de referencia. No cambiarlo ni fijar otra versión por iniciativa propia.
 
-No cambiar `build.gradle`, `gradle.properties`, `settings.gradle` ni `build.bat`, salvo que el usuario lo ordene expresamente o la funcionalidad solicitada sea imposible sin un cambio. Un error de compilación no autoriza una actualización: primero diagnosticá el error dentro del entorno existente.
+No cambiar `build.gradle`, `gradle.properties`, `settings.gradle` ni `build.bat`, salvo que el usuario lo ordene expresamente o la funcionalidad pedida no pueda implementarse de otra manera. Un error de compilación no autoriza a actualizar versiones: primero diagnosticálo dentro del entorno actual.
 
-No agregar librerías, APIs, loaders ni dependencias nuevas sin autorización expresa. Si una función requiere una dependencia externa, explicá por qué y esperá autorización antes de agregarla.
+No agregar dependencias, librerías, APIs ni loaders nuevos sin autorización expresa. Si una función parece requerir una dependencia adicional, explicá el motivo antes de agregarla.
 
-## 3. Alcance: un pedido por chat
+## 3. Un chat = un mod independiente
 
-El usuario va a describir una funcionalidad concreta. Implementá solamente esa funcionalidad.
+El pedido de este chat define el único mod que se debe construir.
 
-- No agregues características que el usuario no pidió.
-- No adelantes ideas de otros chats.
-- No inventes requisitos ni sistemas auxiliares.
-- No hagas refactors generales, limpiezas, renombrados o mejoras estéticas que no sean necesarios.
-- No generes entidades, sonidos, texturas, menús, comandos ni otros recursos si no forman parte del pedido.
-- Si una mejora secundaria parece conveniente, no la implementes: mencionála aparte.
+- Empezá desde una copia nueva de esta plantilla vacía.
+- Implementá únicamente la funcionalidad solicitada en esta conversación.
+- El resultado debe ser un mod independiente, con su propio identificador, nombre y recursos.
+- No lo conviertas en una continuación de Los Colgantes, Flashbeam ni ningún otro proyecto anterior.
+- No importes código, sonidos, texturas, modelos, archivos o decisiones de otras conversaciones.
+- No unas funcionalidades de distintos chats en un mismo mod.
+- No agregues características que el usuario no haya pedido.
+- No hagas refactors, limpiezas, renombrados o mejoras generales ajenas al pedido.
 
-El alcance lo define exclusivamente el pedido del chat actual.
+Si el usuario expresa que esta conversación debe continuar un mod ya existente, pedile que proporcione ese proyecto concreto. No asumas que el repositorio base contiene ese mod.
 
-## 4. Antes de escribir código
+## 4. Alcance y criterio de implementación
 
-1. Inspeccioná la estructura y los archivos existentes.
-2. Identificá qué necesita la funcionalidad solicitada.
-3. Resumí brevemente el enfoque.
-4. Enumerá los archivos que vas a crear o modificar.
-5. No agregues archivos ni sistemas no relacionados.
+Desarrollá la funcionalidad pedida de forma completa y real. Podés crear las clases, registros y recursos técnicos indispensables para que esa única funcionalidad funcione; eso no autoriza a sumar características independientes.
 
-No supongas que tenés contexto de otras conversaciones. No digas que recordás decisiones anteriores si no aparecen en este repositorio o en el pedido actual.
+Antes de editar:
+1. Identificá el pedido exacto.
+2. Inspeccioná los archivos completos relevantes.
+3. Resumí brevemente la solución y los archivos que vas a crear o modificar.
+4. No agregues elementos que no sean necesarios para ese pedido.
 
-## 5. Implementación
-
-- Escribí la funcionalidad real, integrada con Forge 1.20.1.
-- Mantené el proyecto simple; no agregues arquitectura innecesaria.
-- Registrá recursos y componentes solo cuando los requiera el pedido.
-- Incluí en el JAR todos los recursos usados por la función.
-- Respetá la separación entre lógica de servidor y cliente.
+Durante la implementación:
+- Integrá correctamente el código con Forge 1.20.1.
+- Respetá la separación entre cliente y servidor.
 - Considerá multijugador cuando corresponda.
-- Evitá tareas por tick costosas y operaciones repetidas sobre chunks.
-- No dejes pseudocódigo, placeholders ni TODOs en lugar de la funcionalidad pedida.
+- Registrá correctamente solo los componentes que la función necesite.
+- Incluí en el JAR todos los recursos realmente utilizados.
+- Evitá operaciones costosas por tick y trabajo innecesario en chunks.
+- No dejes pseudocódigo, placeholders ni comentarios TODO en lugar de la función solicitada.
 
-La clase de entrada vacía puede ampliarse o complementarse solo en la medida necesaria para implementar la función solicitada.
+Si detectás una mejora adicional, no la implementes: informala como sugerencia separada.
 
-## 6. Verificación y entrega
+## 5. Repositorio original y entregables
 
-- Compilá con JDK 17 y Gradle 8.8 cuando el entorno lo permita.
+El repositorio de GitHub es una **plantilla maestra limpia**, no el lugar para acumular mods terminados.
+
+Trabajá sobre una copia independiente descargada/clonada. No subas commits, no modifiques la plantilla maestra ni reemplaces sus archivos con el mod final, salvo que el usuario lo solicite expresamente.
+
+Entregá el proyecto completo e independiente de esta conversación, no solamente fragmentos de código. Incluí los archivos fuente, recursos requeridos y configuración necesaria para compilar.
+
+## 6. Compilación y verificación
+
+- Usá JDK 17 de 64 bits y Gradle 8.8.
+- Ejecutá `build.bat` o el equivalente con ese entorno cuando esté disponible.
 - No afirmes que compiló si no ejecutaste y verificaste la compilación.
-- Si no podés compilar, informá la limitación y entregá el error real.
-- Revisá que los recursos se empaqueten y que no haya referencias rotas.
-- Entregá el proyecto completo, no solo fragmentos.
-- Informá qué archivos creaste o cambiaste y qué hace cada uno.
-- No borres logs útiles antes de diagnosticar un fallo.
+- Si no podés compilar, indicá exactamente qué faltó y no inventes un resultado exitoso.
+- Revisá que los recursos se empaqueten y que no queden referencias rotas.
+- Informá qué archivos creaste/modificaste y qué hace cada uno.
+- Conservá el log de error si la compilación falla.
 
-## 7. Regla final
+## 7. Regla de prioridad
 
-La plantilla establece el entorno; el usuario establece la funcionalidad. Conservá las versiones, empezá desde el esqueleto vacío e implementá únicamente el pedido actual.
+La plantilla fija el entorno técnico. El usuario de este chat define el mod y su funcionalidad. No hay contexto heredado de otros chats: trabajá exclusivamente con lo que el usuario describa aquí y con los archivos reales de esta plantilla.
 
-Solo el usuario puede autorizar cambios de alcance, dependencias o versiones.
+**Objetivo:** entregar un mod individual, funcional y compilable, creado desde esta base vacía, sin cambiar versiones ni agregar funciones no solicitadas.
