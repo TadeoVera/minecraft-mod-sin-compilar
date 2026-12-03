@@ -1,19 +1,23 @@
-Usá esta base vacía de GitHub como punto de partida:
-https://github.com/TadeoVera/minecraft-mod-sin-compilar/tree/main/BASE_MOD_TEMPLATE
+Quiero crear un mod INDEPENDIENTE de Minecraft desde cero usando este repositorio:
 
-Primero leé completo el archivo INSTRUCCIONES_PARA_CADA_CHAT.md y revisá la estructura real del repositorio. No dependas del historial de otros chats.
+https://github.com/TadeoVera/minecraft-mod-sin-compilar
 
-## Mi único pedido en esta conversación
-[DESCRIBIR AQUÍ UNA SOLA FUNCIONALIDAD]
+IMPORTANTE: el proyecto es TODO el repositorio, desde la raíz. No hay que buscar una carpeta interna llamada BASE_MOD_TEMPLATE ni confundir el enlace con un mod terminado. Descargá/cloná el repositorio completo. La carpeta correcta del proyecto es la que contiene directamente build.gradle, settings.gradle, gradle.properties y build.bat.
+
+Antes de programar, leé completo INSTRUCCIONES_PARA_CADA_CHAT.md y revisá la configuración y el esqueleto fuente.
+
+## ÚNICA funcionalidad que quiero en este mod
+[DESCRIBIR AQUÍ LA FUNCIONALIDAD]
 
 ## Reglas obligatorias
-- Empezá desde esta plantilla vacía. No importes código ni funciones de otros mods o conversaciones.
-- No muevas ni actualices Minecraft 1.20.1, Forge 47.4.28, JDK 17, Gradle 8.8, mappings official 1.20.1 ni la declaración ForgeGradle [6.0,6.2).
-- No agregues dependencias sin mi autorización.
-- Implementá únicamente la funcionalidad que describí.
-- No agregues funciones secundarias ni hagas refactors no solicitados.
-- Conservá los archivos de configuración y metadatos salvo necesidad directa y autorizada.
-- Entregá el proyecto completo y explicá qué archivos creaste o modificaste.
-- No afirmes que compiló si no ejecutaste y verificaste la compilación.
+- Empezar desde la plantilla vacía; este chat crea un mod individual e independiente.
+- No importar código, recursos ni funcionalidades de otros mods o conversaciones.
+- Mantener Minecraft 1.20.1, Forge 47.4.28, JDK 17, Gradle 8.8, mappings official 1.20.1 y ForgeGradle [6.0,6.2).
+- No cambiar versiones, configuración ni dependencias sin mi autorización.
+- Implementar únicamente mi pedido y lo técnicamente indispensable para hacerlo funcionar.
+- No agregar funciones extra ni refactorizar cosas ajenas.
+- Trabajar en una copia independiente; no modificar ni llenar el repositorio maestro con el mod final.
+- Entregar el proyecto completo.
+- No afirmar que compiló si no se ejecutó y verificó.
 
-Antes de programar, indicá brevemente el enfoque y los archivos que necesitás crear o modificar. Después implementá solo mi pedido.
+Primero explicá brevemente el enfoque y los archivos que vas a crear o modificar. Después implementá la funcionalidad solicitada.
