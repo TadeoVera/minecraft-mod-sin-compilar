@@ -21,7 +21,35 @@ RES = SRCROOT / "src/main/resources"
 
 def read(rel):
     p = JAVA / rel
-    if not p.is_file(): raise SystemExit(f"Missing Java source {p}")
+    if not p.is_file():
+        # The original 1.5.0 archive predates this client-side input handler.
+        # Supply the same small mouse-click bridge used by the modular generator.
+        if rel == "com/santy/colgantes/client/ClientStruggleInput.java":
+            return """package com.santy.colgantes.client;
+
+import com.santy.colgantes.ColgantesMod;
+import com.santy.colgantes.network.ModNetwork;
+import com.santy.colgantes.network.StruggleC2S;
+import net.minecraft.client.Minecraft;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
+
+@Mod.EventBusSubscriber(modid = ColgantesMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+public final class ClientStruggleInput {
+    private ClientStruggleInput() { }
+    @SubscribeEvent
+    public static void onMouseClick(InputEvent.MouseButton.Pre event) {
+        if (event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT || event.getAction() != GLFW.GLFW_PRESS) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return;
+        ModNetwork.CHANNEL.sendToServer(new StruggleC2S());
+    }
+}
+"""
+        raise SystemExit(f"Missing Java source {p}")
     return p.read_text(encoding="utf-8")
 
 def put(project, rel, data):
