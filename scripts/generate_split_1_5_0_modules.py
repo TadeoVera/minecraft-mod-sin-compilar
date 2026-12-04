@@ -1,3 +1,4 @@
+# Generator for stand-alone modules extracted from Los Colgantes 1.5.0.
 #!/usr/bin/env python3
 from __future__ import annotations
 import json, pathlib, re, shutil, zipfile
