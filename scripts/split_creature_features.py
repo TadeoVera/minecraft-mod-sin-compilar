@@ -421,3 +421,5 @@ for proj, forbidden in [(COL,["PenitenteEntity","PenitenteSounds","PenitenteEnti
     print(proj.name,"sources",len(list((proj/"src/main/java").rglob("*.java"))),"sound events",len(sounds))
 
 # Regeneration trigger: standalone creature separation.
+
+# Workflow trigger revision.\n
