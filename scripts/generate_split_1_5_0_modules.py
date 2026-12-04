@@ -346,3 +346,5 @@ for p in sorted(x for x in OUT.iterdir() if x.is_dir()):
     n_res = len([x for x in (p / "src/main/resources").rglob("*") if x.is_file()])
     print(p.name, n_java, "Java files,", n_res, "resources")
 print("Source bundle:", source_zip)
+
+# CI trigger for separate Colgantes and Penitente outputs.
