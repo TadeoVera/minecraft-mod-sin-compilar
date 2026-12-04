@@ -8,7 +8,6 @@ on:
       - ".github/workflows/build-split-1.5.0.yml"
       - "scripts/generate_split_1_5_0_modules.py"
       - "Los_Colgantes_1.5.0_onda_invernal_source (2).zip"
-      - "SPLIT_FEATURES.md"
 
 permissions:
   contents: read
@@ -17,66 +16,96 @@ jobs:
   generate-and-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source archive and generator
+        uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
       - name: Set up Gradle 8.8
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.8"
+
       - name: Generate five independent projects from original 1.5.0 source
         run: python3 scripts/generate_split_1_5_0_modules.py
+
       - name: Verify module identities and fixed versions
         shell: bash
         run: |
           python3 - <<'PY'
           import pathlib, re
-          root=pathlib.Path("split-modules")
-          projects=sorted(p for p in root.iterdir() if p.is_dir())
-          if len(projects)!=5: raise SystemExit(f"Expected 5 projects, got {len(projects)}")
-          ids=[]
+          root = pathlib.Path("split-modules")
+          projects = sorted(p for p in root.iterdir() if p.is_dir())
+          if len(projects) != 5:
+              raise SystemExit(f"Expected 5 independent mods, got {len(projects)}")
+          ids = []
           for p in projects:
-              props=(p/"gradle.properties").read_text()
-              for key,val in [("minecraft_version","1.20.1"),("forge_version","47.4.28"),("mapping_version","1.20.1"),("mapping_channel","official"),("mod_version","1.5.0")]:
-                  m=re.search(rf"(?m)^{key}=(.*)$",props)
-                  if not m or m.group(1).strip()!=val: raise SystemExit(f"{p.name}: {key} != {val}")
-              m=re.search(r"(?m)^mod_id=(.*)$",props)
+              props = (p / "gradle.properties").read_text()
+              for key, expected in [
+                  ("minecraft_version", "1.20.1"),
+                  ("forge_version", "47.4.28"),
+                  ("mapping_version", "1.20.1"),
+                  ("mapping_channel", "official"),
+                  ("mod_version", "1.5.0")
+              ]:
+                  m = re.search(rf"(?m)^{key}=(.*)$", props)
+                  if not m or m.group(1).strip() != expected:
+                      raise SystemExit(f"{p.name}: {key} must remain {expected}")
+              m = re.search(r"(?m)^mod_id=(.*)$", props)
               if not m: raise SystemExit(f"{p.name}: mod_id missing")
               ids.append(m.group(1).strip())
-          if len(ids)!=len(set(ids)): raise SystemExit(f"Duplicate mod IDs: {ids}")
-          print("Verified module IDs:",ids)
+              if not (p / "src/main/java").exists():
+                  raise SystemExit(f"{p.name}: Java source tree missing")
+          if len(ids) != len(set(ids)):
+              raise SystemExit(f"Duplicate mod IDs: {ids}")
+          print("Verified independent mod IDs:", ", ".join(ids))
           PY
-      - name: Compile every module with JDK 17 / Gradle 8.8
+
+      - name: Compile each standalone mod with JDK 17 and Gradle 8.8
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p release/jars
-          for project in split-modules/*; do
-            echo "BUILDING $project"
+          for project in split-modules/*/; do
+            echo "=============================================="
+            echo "Building $project"
+            echo "=============================================="
             gradle -p "$project" clean build --no-daemon --console=plain
             jar_file="$(find "$project/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n 1)"
-            test -n "$jar_file"
-            cp "$jar_file" release/jars/
+            if [ -z "$jar_file" ]; then
+              echo "No reobfuscated JAR found in $project/build/libs" >&2
+              exit 1
+            fi
+            cp "$jar_file" "release/jars/"
+            echo "Built: $jar_file"
           done
-          test "$(find release/jars -maxdepth 1 -name '*.jar' | wc -l)" -eq 5
-      - name: Package compiled JARs
+          test "$(find release/jars -maxdepth 1 -type f -name '*.jar' | wc -l)" -eq 5
+
+      - name: Package compiled JAR collection
         if: always()
         run: |
           python3 - <<'PY'
           import pathlib, zipfile
-          jars=sorted(pathlib.Path("release/jars").glob("*.jar"))
-          if jars:
-              with zipfile.ZipFile("release/Los_Colgantes_1.5.0_MODULOS_JARs.zip","w",zipfile.ZIP_DEFLATED) as z:
-                  for p in jars: z.write(p,p.name)
+          jars = sorted(pathlib.Path("release/jars").glob("*.jar"))
+          if not jars:
+              raise SystemExit("No compiled JARs available to package.")
+          out = pathlib.Path("release/Los_Colgantes_1.5.0_MODULOS_JARs.zip")
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+              for jar in jars:
+                  z.write(jar, jar.name)
+          print("JARs in package:", [p.name for p in jars])
           PY
-      - name: Upload source and build outputs
+
+      - name: Upload source projects and compiled JARs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Los-Colgantes-1.5.0-modulos-funcionales
-          path: release/**
+          path: |
+            release/**
           if-no-files-found: error
           retention-days: 30
