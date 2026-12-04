@@ -407,10 +407,10 @@ for file,data in lang.items(): put(PEN,"src/main/resources/assets/penitente/lang
 cp_resource(PEN,"data/colgantes/loot_tables/entities/penitente.json","data/penitente/loot_tables/entities/penitente.json")
 put(PEN,"SEPARACION.md","Mod independiente con ID penitente. El spawn ya no espera a que aparezca un grupo de Colgantes: intenta aparecer desde el día 14200, cada 720 ticks por jugador, en oscuridad, a 38-48 bloques y manteniendo la exclusión de 30 chunks. La IA, tamaño, textura y eventos de sonido son los de la versión 1.5.0.\n")
 
-# Remove camera access-transformer placeholder: this mod has no access transformer.
-for proj in [COL,PEN]:
-    at=proj/"src/main/resources/META-INF/accesstransformer.cfg"
-    if at.exists(): at.unlink()
+# Keep the access-transformer file referenced by the original Forge build script.
+for proj in [COL, PEN]:
+    put(proj, "src/main/resources/META-INF/accesstransformer.cfg",
+        "# No access transformers required by this standalone creature module.\\n")
 # Fix Colgante event's Forge PlayerEvent import and assert package isolation.
 for proj, forbidden in [(COL,["PenitenteEntity","PenitenteSounds","PenitenteEntities","penitente:"]),
                         (PEN,["ColganteEntity","ColgantesMod","ModNetwork","StruggleC2S","colgantes:"])]:
