@@ -9,6 +9,7 @@ on:
       - completed
     branches:
       - main
+      - split-1.5.0-modular
 
 permissions:
   contents: read
