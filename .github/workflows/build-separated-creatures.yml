@@ -4,6 +4,7 @@ on:
   workflow_run:
     workflows:
       - Split and compile Los Colgantes 1.5.0 feature mods
+      - Compile standalone Colgantes and Penitente
     types:
       - completed
     branches:
