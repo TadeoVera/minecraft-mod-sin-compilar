@@ -419,3 +419,5 @@ for proj, forbidden in [(COL,["PenitenteEntity","PenitenteSounds","PenitenteEnti
         if word in java: raise SystemExit(f"{proj.name} unexpectedly references {word}")
     sounds=json.loads((proj/"src/main/resources/assets"/proj.name.split("-")[-1]/"sounds.json").read_text())
     print(proj.name,"sources",len(list((proj/"src/main/java").rglob("*.java"))),"sound events",len(sounds))
+
+# Regeneration trigger: standalone creature separation.
