@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/build-split-1.5.0.yml"
       - "scripts/generate_split_1_5_0_modules.py"
+      - "scripts/split_creature_features.py"
       - "Los_Colgantes_1.5.0_onda_invernal_source (2).zip"
 
 permissions:
