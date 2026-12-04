@@ -1,6 +1,7 @@
 name: Split and compile Los Colgantes 1.5.0 feature mods
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - split-1.5.0-modular
