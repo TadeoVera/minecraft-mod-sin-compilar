@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - split-1.5.0-modular
+      - main
     paths:
       - ".github/workflows/build-split-1.5.0.yml"
       - "scripts/generate_split_1_5_0_modules.py"
