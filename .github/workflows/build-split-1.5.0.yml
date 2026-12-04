@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release/jars
-          for project in split-modules/*; do
+          for project in split-modules/*/; do
             echo "=============================================="
             echo "Building $project"
             echo "=============================================="
