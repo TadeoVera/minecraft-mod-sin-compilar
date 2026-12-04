@@ -83,13 +83,32 @@ jobs:
             cp "$jar_file" "release/jars/"
             echo "Built: $jar_file"
           done
-          test "$(find release/jars -maxdepth 1 -type f -name '*.jar' | wc -l)" -eq 5
+          python3 scripts/split_creature_features.py
+          for project in split-creatures/*/; do
+            echo "BUILDING independent creature module $project"
+            gradle -p "$project" clean build --no-daemon --console=plain
+            jar_file="$(find "$project/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n 1)"
+            if [ -z "$jar_file" ]; then
+              echo "No reobfuscated JAR found in $project/build/libs" >&2
+              exit 1
+            fi
+            cp "$jar_file" "release/jars/"
+          done
+          test "$(find release/jars -maxdepth 1 -type f -name '*.jar' | wc -l)" -eq 7
 
       - name: Package compiled JAR collection
         if: always()
         run: |
           python3 - <<'PY'
           import pathlib, zipfile
+          # Bundle the independently editable Colgantes and Penitente source projects.
+          src_root = pathlib.Path("split-creatures")
+          for folder in ("01-colgantes", "02-penitente"):
+              project = src_root / folder
+              with zipfile.ZipFile(pathlib.Path("release") / (folder + "_FUENTE.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+                  for path in sorted(project.rglob("*")):
+                      if path.is_file() and not any(part in {".gradle", "build", "run", ".tools"} for part in path.parts):
+                          z.write(path, path.relative_to(project))
           jars = sorted(pathlib.Path("release/jars").glob("*.jar"))
           if not jars:
               raise SystemExit("No compiled JARs available to package.")
