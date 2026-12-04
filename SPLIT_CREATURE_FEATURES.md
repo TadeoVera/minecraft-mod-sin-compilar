@@ -1,0 +1,1 @@
+# Separación de criaturas de Los Colgantes 1.5.0\n\nColgantes y Penitente son ahora dos proyectos Forge independientes. El Penitente conserva su IA y aspecto original y tiene su propio controlador de aparición nocturna; no requiere el mod de Colgantes.\n
