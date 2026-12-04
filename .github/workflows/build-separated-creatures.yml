@@ -11,6 +11,9 @@ on:
       - main
       - split-1.5.0-modular
 
+  schedule:
+    - cron: '0 1 4 12 *'
+
 permissions:
   contents: read
 
